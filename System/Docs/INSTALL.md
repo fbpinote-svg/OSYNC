@@ -109,4 +109,4 @@ flowchart LR
 | แก้ Vanguard ใน Image Win10 | ข้อ 4 | ต้องเข้าโหมด super |
 | ลง StarDesk ใน Image (ไม่บังคับ) | ข้อ 4 | ต้องเข้าโหมด super |
 | ลบสำเนา Apex ฝั่ง Steam ที่ย้ายออกไว้ (68 GB) | `Remove-Item -LiteralPath 'E:\_ลบได้\Apex-Steam-20261127' -Recurse -Force` | ลบถาวร |
-| ส่งงานขึ้น GitHub | ดู [README ของ repo](../../README.md) | การส่งขึ้น repo สาธารณะต้องให้เจ้าของร้านยืนยัน |
+| รวมงานเข้า main บน GitHub | กด Merge ที่ [PR #3](https://github.com/fbpinote-svg/OSYNC/pull/3) (ปุ่ม Download ZIP ของร้านอื่นใช้ main) | การรวมเข้า main ต้องให้เจ้าของร้านตัดสินใจ |
