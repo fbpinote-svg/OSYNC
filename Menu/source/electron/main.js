@@ -735,8 +735,10 @@ async function gtaWrite(level) {
 function osyncRoot() { return path.dirname(gcafeRoot()); }
 function fivemApp(game) {
   if (process.env.GCAFE_GTA_TESTDIR) return path.join(process.env.GCAFE_GTA_TESTDIR, 'FiveM.app');
-  const exe = splitCmd(String((game && game.cmd) || ''))[0] || '';
-  if (!/fivem\.exe$/i.test(exe)) return '';
+  // 10 Dec 2026: the FiveM card starts through GameStart.vbs (cmd = wscript.exe ...) since the 20 Nov layout, so this found
+  // no FiveM.exe and the ReShade / mods row was gone from the picker. FiveM.exe itself is in the card's "direct" field.
+  const exe = [game && game.cmd, game && game.direct].map((c) => splitCmd(String(c || ''))[0] || '').find((x) => /fivem\.exe$/i.test(x)) || '';
+  if (!exe) return '';
   const dir = path.join(path.dirname(exe), 'FiveM.app');
   return fs.existsSync(dir) ? dir : '';
 }
