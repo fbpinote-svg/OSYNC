@@ -604,8 +604,9 @@ Step '1v Battle.net - Update Agent (Battle.net, Overwatch on Steam)' {
   $rc = $LASTEXITCODE
   # 9 Dec 2026: robocopy 9 (a file not copied) on KORI07 / KORI21 in 8 of ~840 boots, OK again on their next boot - one more
   # try a little later before calling it a failure (a file still being read from the game disk / in use)
-  if ($rc -ge 8) { Start-Sleep -Seconds 10; & robocopy.exe $src $dst /E /R:3 /W:3 /NP /NFL /NDL /NJH /NJS | Out-Null; $rc = $LASTEXITCODE }
-  if ($rc -ge 8) { return "FAIL (copy to $dst, robocopy $rc - twice)" }
+  if ($rc -ge 8) { Start-Sleep -Seconds 10; $out = @(& robocopy.exe $src $dst /E /R:3 /W:3 /NP /NFL /NDL /NJH /NJS); $rc = $LASTEXITCODE }
+  # 9 Dec 2026 (evening): still "robocopy 8 - twice" on KORI21 (same boots as 4 EAC exit 1) - log which file and why
+  if ($rc -ge 8) { $out | Where-Object { "$_".Trim() } | Select-Object -First 6 | ForEach-Object { Write-Host "    $("$_".Trim())" }; return "FAIL (copy to $dst, robocopy $rc - twice)" }
   $ver = (Get-ChildItem -LiteralPath $dst -Directory -Filter 'Agent.*' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1).Name
   Write-Host "    Battle.net Update Agent $ver -> $dst ($(if ($rc -eq 0) { 'already there' } else { 'copied' }))"
 }

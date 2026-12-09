@@ -127,10 +127,11 @@ Sec 'boot log: OSLink steps (C:\Users\Public\OSYNC-Boot-Setup.log)'
 $bl = @(Get-Content 'C:\Users\Public\OSYNC-Boot-Setup.log' -ErrorAction SilentlyContinue)
 $in = $false
 foreach ($line in $bl) { if ($line -match '^== ') { $in = $line -match 'OSLink' }; if ($in -or $line -match 'OSLink|RESULT|^1[lmjk] ') { Add $line } }
-Sec 'boot setup: RESULT table + 1f Mic + 1i Logins + 1q/1r/1u Steam + 1v Battle.net + 3 EA (C:\Users\Public\OSYNC-Boot-Setup.log)'
+Sec 'boot setup: RESULT table + 1f Mic + 1i Logins + 1q/1r/1u Steam + 1v Battle.net + 3 EA + 4 EAC (C:\Users\Public\OSYNC-Boot-Setup.log)'
 $in = $false; $res = $false
 foreach ($line in $bl) {
-  if ($line -match '^== ') { $in = $line -match '^== (0|0a|1f|1i|1q|1r|1s|1t|1u|1v|3|9) ' }    # 3 = EA (18 Nov: FAIL on KORI12 / 17)
+  # 3 = EA (18 Nov: FAIL on KORI12 / 17); 4 = EAC (9 Dec: "exit 1" in 2 s on KORI21, same boots as 1v)
+  if ($line -match '^== ') { $in = $line -match '^== (0|0a|1f|1i|1q|1r|1s|1t|1u|1v|3|4|9) ' }
   if ($line -match '=+ RESULT =+') { $res = $true }
   if ($in -or $res) { Add $line }
 }

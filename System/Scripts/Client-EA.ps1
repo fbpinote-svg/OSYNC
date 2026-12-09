@@ -37,6 +37,15 @@ if ($Uninstall) {
     return
 }
 
+# 9 Dec 2026: 'EA Desktop' is a symbolic link that the EA app's launcher deletes and makes again every
+# time it starts (master: link written 18:39:18, EADesktop.exe started 18:39:20). A client that logs on
+# while this step runs saw the folder empty for a moment: 5 boots on KORI04/18/21 ended "missing: ...".
+# Wait up to 30 s for the link to come back before giving up.
+for ($i = 0; $i -lt 10 -and -not ((Test-Path -LiteralPath $svcExe) -and (Test-Path -LiteralPath $launcher)); $i++) {
+    if ($i -eq 0) { Say "EA app files not there yet ($exeDir is being remade by the EA launcher?) - waiting up to 30 s" }
+    Start-Sleep -Seconds 3
+}
+
 foreach ($f in $svcExe, $launcher, $regFile) { if (-not (Test-Path -LiteralPath $f)) { throw "missing: $f  (EA app must be in Launchers\EA on the master, then OSYNC.bat > 1 Update clients)" } }
 Say "EA app: $exeDir"
 if ($svc) { Say "existing service: $($svc.PathName)" } else { Say 'service: will be created' }
