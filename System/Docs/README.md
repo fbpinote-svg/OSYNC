@@ -1,77 +1,70 @@
-﻿# เอกสาร OSYNC — สารบัญ
+﻿# เอกสาร OSYNC — เริ่มที่นี่
 
-เอกสารทุกบทเขียนจากโค้ดและค่าจริงของร้าน 0JAYSHOP (อัปเดต 20 พ.ย. 2026)
+อัปเดตทั้งชุด 9 ธ.ค. 2026 · เขียนจากโค้ดและรายงานจริงของร้าน 0JAYSHOP
 
-- อะไรที่โค้ดไม่ได้กำหนดจะเขียนว่า "ไม่ระบุในโค้ด"
-- ฟีเจอร์ที่มีในโค้ดแต่ร้านนี้ปิดอยู่ จะบอกไว้ด้วย
-- ลิงก์ชื่อฟังก์ชันพาไปที่บรรทัดจริงในโค้ด
+## อยากทำอะไร อ่านหน้าไหน
 
-## อ่านตามลำดับนี้
-
-```mermaid
-flowchart LR
-  Z["00 Easy Install<br/>ร้านใหม่"] --> A
-  A["01 ภาพรวม"] --> B["02 ติดตั้ง / อัปเดต"]
-  B --> C["03 เครื่องแม่"]
-  B --> D["04 เครื่องลูก: บูต"]
-  D --> E["05 เครื่องลูก: เกม"]
-  D --> F["06 เมนูเกม"]
-  C --> G["07 คอนโซล / ออนไลน์"]
-  C --> H["08 แกนกลาง / เครื่องมือ"]
-  H --> I["09 ค่าของร้าน"]
-  I --> J["10 ดัชนีฟังก์ชัน"]
-```
-
-| บท | เรื่อง | เหมาะกับ |
+| อยาก… | อ่าน | ยาว |
 |---|---|---|
-| [00-EASY-INSTALL.md](00-EASY-INSTALL.md) | ร้านอื่นติดตั้ง OSYNC: สิ่งที่ต้องมี, ตัวตรวจเครื่องแม่ + ที่วางไฟล์ที่แนะนำ, ติดตั้งจาก zip ของ GitHub (`EASY-INSTALL.bat`) หรือ `OSYNC-Setup.exe`, ค่าที่ต้องตรวจ, โปรแกรมเครื่องมือใน `Tools\` (exe พาไปครบ ตรวจ SHA256), Sunshine ของสาขา | ร้านใหม่ / สาขา อ่านบทเดียวจบ |
-| [01-OVERVIEW.md](01-OVERVIEW.md) | OSYNC คืออะไร, diskless ทำงานยังไง, ภาพใหญ่, โฟลเดอร์, บริการบนเครื่องแม่, วงจรประจำวัน | ทุกคน อ่านก่อน |
-| [02-INSTALL-UPDATE.md](02-INSTALL-UPDATE.md) | ติดตั้งสาขาใหม่, อัปเดตเครื่องแม่, ทำ Image เครื่องลูก, ปุ่มทุกข้อของ `OSYNC.bat`, `Tool-Check` | เจ้าของร้าน / ช่าง |
-| [03-MASTER.md](03-MASTER.md) | ทุกสคริปต์ฝั่งเครื่องแม่: อัปเดต, ตัวเฝ้า, รายชื่อเกม, snapshot launcher, ขอเกม Steam, ตัวรับรายงาน | ช่าง / คนแก้โค้ด |
-| [04-CLIENT-BOOT.md](04-CLIENT-BOOT.md) | เครื่องลูกบูตแล้วทำอะไรทีละขั้น, ไมค์ WO Mic + VB-CABLE, จอเสมือน, Parsec, Sunshine, เดสก์ท็อป | ช่าง / คนแก้โค้ด |
-| [05-CLIENT-GAMES.md](05-CLIENT-GAMES.md) | ล้างล็อกอิน, launcher แต่ละค่าย, Apex (ตรวจไฟล์ + ตัวเปิดเกม), GTA / FiveM, OSLink, รายงานบูต | ช่าง / คนแก้โค้ด |
-| [06-MENU.md](06-MENU.md) | โปรแกรมเมนูเกม 0JAYSHOP Client ทีละฟังก์ชัน + วิธี build | คนแก้โค้ดเมนู |
-| [07-CONSOLE-ONLINE-FUNCTIONS.md](07-CONSOLE-ONLINE-FUNCTIONS.md) | คอนโซลแอดมิน (API ทุกเส้น), คลังออนไลน์ (ฮับ, aria2, UPnP) | คนแก้โค้ด |
-| [08-CORE-TOOLS.md](08-CORE-TOOLS.md) | `Common.ps1` (ไลบรารีกลาง), `Http-Lib.ps1`, `OSYNC.ps1`, `Setup-Install.ps1`, `Tool-*` | คนแก้โค้ด |
-| [09-SETTINGS.md](09-SETTINGS.md) | ทุกค่าใน `settings.txt`: ค่าตอนนี้ คำอธิบาย สคริปต์ที่อ่าน (สร้างจากไฟล์จริง) | เจ้าของร้าน / ช่าง |
-| [10-FUNCTION-INDEX.md](10-FUNCTION-INDEX.md) | ฟังก์ชันทั้งหมด 646 ตัว ใน 88 ไฟล์ พร้อมบรรทัดและพารามิเตอร์ (สร้างจากโค้ดอัตโนมัติ) | คนแก้โค้ด |
+| **รู้ว่าระบบมีอะไร อยู่ตรงไหน คุยกันยังไง** | [HOW-IT-WORKS.md — โครงสร้างระบบ](HOW-IT-WORKS.md) | สั้น |
+| **ติดตั้งร้านใหม่ / อัปเดต / ทำ Image เครื่องลูก** | [INSTALL.md — ติดตั้งฉบับสั้น](INSTALL.md) | สั้น |
+| **ใช้หน้าจัดการร้าน (Manager) ดูสถานะเครื่องลูก** | [CONSOLE-ONLINE.md — อ่านหน้าจัดการร้าน](CONSOLE-ONLINE.md) | สั้น |
+| **รู้ว่าเคยมีปัญหาอะไร แก้แล้วหรือยัง** | [KNOWLEDGE.md — ประวัติปัญหาและผลประเมิน](KNOWLEDGE.md) | กลาง |
+| ดูค่าของร้านทุกตัว | [09-SETTINGS.md](09-SETTINGS.md) (สร้างจากไฟล์จริงอัตโนมัติ) | อ้างอิง |
+| ดูขั้นตอนบูตทั้ง 39 ขั้น | [04-CLIENT-BOOT.md › ตาราง](04-CLIENT-BOOT.md#steps) | อ้างอิง |
+
+สี่หน้าแรกพอสำหรับเจ้าของร้านและช่าง ที่เหลือเป็นรายละเอียดสำหรับคนแก้โค้ด
+
+## สถานะร้าน ณ 9 ธ.ค. 2026 (สรุป)
+
+- เครื่องลูกส่งรายงาน 25 เครื่อง · 48 ชม. ล่าสุด: 843 รอบบูต
+- ปัญหาตอนบูตที่เหลือแก้แล้วทั้งหมด รอเครื่องลูกรีบูตเพื่อยืนยัน
+- ไมค์ลูกค้าใช้ได้ทุก Image · Steam ไม่ซ่อมตัวเองแล้ว · Parsec ไม่ชนพอร์ต
+- งานที่เจ้าของร้านต้องทำเอง 5 ข้อ: [INSTALL.md › งานที่เจ้าของร้านต้องทำเอง](INSTALL.md#todo)
+
+รายละเอียดอยู่ใน [KNOWLEDGE.md](KNOWLEDGE.md)
+
+## เอกสารอ้างอิงทีละส่วน (สำหรับคนแก้โค้ด)
+
+| บท | เรื่อง |
+|---|---|
+| [00-EASY-INSTALL.md](00-EASY-INSTALL.md) | ร้านอื่นติดตั้งเองแบบละเอียด + ใช้ AI ช่วย |
+| [01-OVERVIEW.md](01-OVERVIEW.md) | ภาพรวมแบบละเอียด |
+| [02-INSTALL-UPDATE.md](02-INSTALL-UPDATE.md) | ปุ่มทุกข้อของ `OSYNC.bat` |
+| [03-MASTER.md](03-MASTER.md) | สคริปต์ฝั่งเครื่องแม่ทีละฟังก์ชัน |
+| [04-CLIENT-BOOT.md](04-CLIENT-BOOT.md) | ขั้นตอนบูต, ไมค์, จอเสมือน, Parsec, Sunshine |
+| [05-CLIENT-GAMES.md](05-CLIENT-GAMES.md) | launcher แต่ละค่าย, ล้างล็อกอิน, OSLink, GTA / FiveM, Apex |
+| [06-MENU.md](06-MENU.md) | โปรแกรมเมนูเกม 0JAYSHOP Client |
+| [07-CONSOLE-ONLINE-FUNCTIONS.md](07-CONSOLE-ONLINE-FUNCTIONS.md) | โค้ดของหน้าจัดการร้าน, API, คลังออนไลน์ |
+| [08-CORE-TOOLS.md](08-CORE-TOOLS.md) | `Common.ps1`, `OSYNC.ps1`, `Tool-*` |
+| [09-SETTINGS.md](09-SETTINGS.md) | ค่าทุกตัว (สร้างอัตโนมัติ 9 ธ.ค.) |
+| [10-FUNCTION-INDEX.md](10-FUNCTION-INDEX.md) | ฟังก์ชันทั้งหมด 690 ตัว ใน 95 ไฟล์ (สร้างอัตโนมัติ 9 ธ.ค.) |
 
 ## เอกสารเฉพาะเรื่อง
 
 | เอกสาร | เรื่อง |
 |---|---|
-| [KNOWLEDGE.md](KNOWLEDGE.md) | บทเรียนที่เคยเจอ: อาการ → สาเหตุ → วิธีแก้ |
-| [HOW-IT-WORKS.md](HOW-IT-WORKS.md) | คำอธิบายเดิมของระบบทั้งชุด (ก่อนมีเอกสารชุด 01-10) |
-| [CONSOLE-ONLINE.md](CONSOLE-ONLINE.md) | คู่มือใช้คอนโซลแอดมินและคลังออนไลน์ |
 | [STEAM-REQUESTS.md](STEAM-REQUESTS.md) | ปุ่ม "ขอเกม" Steam: ลูกค้าสแกน QR เครื่องแม่โหลดให้ |
-| [GTA-GRAPHICS.md](GTA-GRAPHICS.md) | ตัวเลือกกราฟิก GTA V / FiveM ต่ำสุด / กลาง / สูง + ReShade |
-| [IPLAY-WAY.md](IPLAY-WAY.md) | Apex: ตรวจไฟล์เกมทุกไบต์ + ตัวเปิดเกมที่เช็กเครื่องก่อน (ใช้หลักการแบบ iPlay) |
-| [SHOP-API.md](SHOP-API.md) | สำหรับคนทำ backend: ต่อระบบเวลา / ร้านค้าเข้ากับเมนู (ร้านนี้ยังปิดอยู่) |
-| [SETUP-AI.md](SETUP-AI.md) | ขั้นตอนสำหรับ AI ที่ช่วยติดตั้งบนเครื่องแม่ร้านอื่น: ตรวจเครื่อง → สัมภาษณ์เจ้าของร้าน (ไดรฟ์, launcher, เกม, ฟีเจอร์) → ติดตั้ง → ตั้งค่า · บอกจุดที่ต้องถามและที่คนต้องทำเอง |
-| [TEST-PLAN.md](TEST-PLAN.md) | แผนทดสอบทั้งระบบ (เขียนที่ร้าน AT9 มีหมายเหตุว่าร้านนี้ต่างตรงไหน) |
+| [GTA-GRAPHICS.md](GTA-GRAPHICS.md) | ระดับภาพ GTA V / FiveM ต่ำ / กลาง / สูง |
+| [IPLAY-WAY.md](IPLAY-WAY.md) | ตัวเปิดเกมที่เช็กเครื่องก่อน (ตอนนี้ Apex เล่นผ่าน EA app แล้ว) |
+| [SHOP-API.md](SHOP-API.md) | ต่อระบบเวลา / ร้านค้าเข้ากับเมนู (ร้านนี้ยังไม่ใช้) |
+| [SETUP-AI.md](SETUP-AI.md) | ขั้นตอนสำหรับ AI ที่ช่วยติดตั้งร้านอื่น |
+| [TEST-PLAN.md](TEST-PLAN.md) | แผนทดสอบทั้งระบบ |
 
-## ภาพประกอบทั้งหมด
+ฉบับเก่า (ก่อน 9 ธ.ค.) เก็บไว้ที่ [old/](old) เผื่ออยากดูคำอธิบายเดิม
 
-ภาพทั้งหมดถ่ายจากระบบจริงของร้านเมื่อ 20 พ.ย. 2026 (ไฟล์อยู่ใน [images/](images))
+## ภาพประกอบ
 
-**เมนูเกม:**
-- ถ่ายจากโปรแกรมเมนูที่ build จริง (`Menu\app\resources\app\out`) กับรายชื่อเกมจริง (`Menu\data\games.json`) บนเครื่องแม่
-- ส่วนที่ปกติ Electron ต่อกับ Windows ใช้ตัวจำลองแทน ภาพจึงเหมือนเครื่องลูก
-- ยกเว้นขนาดจอและชื่อการ์ดจอในหน้าต่างเลือกกราฟิก ซึ่งเป็นค่าตัวอย่าง บนเครื่องลูกจะเห็นค่าของเครื่องนั้น
+ภาพจริงจากระบบของร้าน (20 พ.ย. 2026) อยู่ใน [images/](images)
 
-| ภาพ | อยู่ในบท |
+| ภาพ | เรื่อง |
 |---|---|
-| <img src="images/menu-01-all.png" width="360"> หน้าเมนูเกม ทุกเกม | [06](06-MENU.md) |
-| <img src="images/menu-02-category.png" width="360"> เลือกหมวด Anime RPG | [06](06-MENU.md) |
-| <img src="images/menu-03-search.png" width="360"> ค้นหา "gta" | [06](06-MENU.md) |
-| <img src="images/menu-04-rightclick.png" width="360"> คลิกขวาที่การ์ด: เล่น / เปิดตำแหน่งไฟล์ / คัดลอกที่อยู่ | [06](06-MENU.md) |
-| <img src="images/menu-05-graphics.png" width="360"> เลือกระดับภาพ FiveM / GTA V | [06](06-MENU.md), [GTA-GRAPHICS](GTA-GRAPHICS.md) |
-| <img src="images/menu-06-steamreq.png" width="360"> ขอเกม Steam | [06](06-MENU.md), [STEAM-REQUESTS](STEAM-REQUESTS.md) |
-| <img src="images/console-1-home.png" width="360"> คอนโซล: หน้าหลัก | [01](01-OVERVIEW.md), [07](07-CONSOLE-ONLINE-FUNCTIONS.md) |
-| <img src="images/console-2-clients.png" width="360"> คอนโซล: เครื่องลูก | [07](07-CONSOLE-ONLINE-FUNCTIONS.md) |
-| <img src="images/console-3-games.png" width="360"> คอนโซล: เกมในเมนู | [07](07-CONSOLE-ONLINE-FUNCTIONS.md) |
-| <img src="images/console-4-settings.png" width="360"> คอนโซล: ตั้งค่า | [09](09-SETTINGS.md) |
-| <img src="images/console-5-advanced.png" width="360"> คอนโซล: ขั้นสูง > ไดรฟ์ที่เก็บเกม | [01](01-OVERVIEW.md), [07](07-CONSOLE-ONLINE-FUNCTIONS.md) |
+| <img src="images/menu-01-all.png" width="300"> | เมนูเกมบนเครื่องลูก |
+| <img src="images/menu-05-graphics.png" width="300"> | เลือกระดับภาพ FiveM / GTA V |
+| <img src="images/menu-06-steamreq.png" width="300"> | ขอเกม Steam |
+| <img src="images/console-1-home.png" width="300"> | หน้าจัดการร้าน: หน้าหลัก |
+| <img src="images/console-2-clients.png" width="300"> | หน้าจัดการร้าน: เครื่องลูก |
+| <img src="images/console-4-settings.png" width="300"> | หน้าจัดการร้าน: ตั้งค่า |
 
 ---
 [← กลับหน้าแรก repo](../../README.md)

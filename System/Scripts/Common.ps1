@@ -273,7 +273,9 @@ function Get-CfxApps {
     $exes = New-Object System.Collections.Generic.List[string]
     $gj = Join-Path $Menu 'data\games.json'
     if (Test-Path -LiteralPath $gj) {
-        try { foreach ($x in @((Get-Content -LiteralPath $gj -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_ })) { $m = [regex]::Match("$($x.cmd)", '"([^"]+\\(FiveM|RedM)\.exe)"'); if ($m.Success) { $exes.Add($m.Groups[1].Value) } } } catch { }
+        # 9 Dec 2026: a card that goes through GameStart has cmd = GameStart.vbs and the game's own command in "direct" - both
+        # are read (before, only cmd was, so FiveM was "not found on the game disks" and the FiveM share never handed anything over)
+        try { foreach ($x in @((Get-Content -LiteralPath $gj -Raw -Encoding UTF8 | ConvertFrom-Json) | ForEach-Object { $_ })) { foreach ($c in @("$($x.cmd)", "$($x.direct)")) { $m = [regex]::Match($c, '"?([A-Za-z]:\\[^"]*?\\(FiveM|RedM)\.exe)"?'); if ($m.Success) { $exes.Add($m.Groups[1].Value) } } } } catch { }
     }
     foreach ($kind in @(Get-GameFolders | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory -ErrorAction SilentlyContinue }) | Where-Object { $_.Name -ne 'Steam' }) {
         Get-ChildItem -LiteralPath $kind.FullName -Recurse -Depth 1 -File -Include 'FiveM.exe', 'RedM.exe' -ErrorAction SilentlyContinue | ForEach-Object { $exes.Add($_.FullName) }

@@ -224,9 +224,14 @@ function openSub(id) {
 document.querySelectorAll('.sub button').forEach(b => b.onclick = () => openSub(b.dataset.sub));
 
 // ---------- plain names for the boot steps of a client PC ----------
-const STEP = { '0': 'Sunshine 0JAYSHOP', '0b': 'แชร์ไฟล์เซิร์ฟ FiveM', '1': 'Riot (VALORANT / LoL)', '1b': 'ไอคอนเกมเมนู', '1c': 'Roblox', '1d': 'ตั้งค่า Windows', '1e': 'ล็อกปุ่มปิดเครื่อง', '1f': 'ไมค์มือถือ (WO Mic + VB-CABLE)', '1g': 'Parsec', '1h': 'กราฟิก GTA V / FiveM', '1i': 'ล้างรหัสเกมที่ค้าง', '1j': 'OSLink (ตัวตนเครื่อง)', '1k': 'OSLink (ล็อกอิน)', '1l': 'OSLink (ไดรเวอร์เมาส์/คีย์บอร์ด)', '1m': 'OSLink (เปิดตอนเข้า Windows)', '1o': 'WebView2 / Node.js / Python', '1p': 'จอเสมือน VDD', '1q': 'Steam เปิดเร็ว', '1r': 'ล้างบัญชี Steam ของเครื่องแม่', '1s': 'WinRAR', '1t': 'Rockstar Launcher', '2': 'เกม Steam (ติดตั้งครั้งแรก)', '3': 'EA app', '4': 'EasyAntiCheat', '5': 'เกมเมนู', '6': 'GTA SA NewThings', '7': 'งานตอนเปิดเครื่อง', '8': 'หน้าเดสก์ท็อป' };
+const STEP = { '0': 'Sunshine 0JAYSHOP', '0b': 'แชร์ไฟล์เซิร์ฟ FiveM', '1': 'Riot (VALORANT / LoL)', '1b': 'ไอคอนเกมเมนู', '1c': 'Roblox', '1d': 'ตั้งค่า Windows', '1e': 'ล็อกปุ่มปิดเครื่อง', '1f': 'ไมค์มือถือ (WO Mic + VB-CABLE)', '1g': 'Parsec', '1h': 'กราฟิก GTA V / FiveM', '1i': 'ล้างรหัสเกมที่ค้าง', '1j': 'OSLink (ตัวตนเครื่อง)', '1k': 'OSLink (ล็อกอิน)', '1l': 'OSLink (ไดรเวอร์เมาส์/คีย์บอร์ด)', '1m': 'OSLink (เปิดตอนเข้า Windows)', '1o': 'WebView2 / Node.js / Python', '1p': 'จอเสมือน VDD', '1q': 'Steam เปิดเร็ว', '1r': 'ล้างบัญชี Steam ของเครื่องแม่', '1s': 'WinRAR', '1t': 'Rockstar Launcher', '2': 'เกม Steam (ติดตั้งครั้งแรก)', '3': 'EA app', '4': 'EasyAntiCheat', '5': 'เกมเมนู', '6': 'GTA SA NewThings', '7': 'งานตอนเปิดเครื่อง', '8': 'หน้าเดสก์ท็อป',
+  // 9 Dec 2026: steps added after 21 Nov had no plain name (the page showed the raw step text)
+  '0a': 'Apex: กันไดรเวอร์ CPU-Z', '0d': 'เก็บรายการเกมของรอบบูตนี้', '0c': 'Sunshine เต็มตัวตอนล็อกอิน', '1ga': 'พอร์ต Parsec แยกเครื่อง', '1u': 'Steam Client Service', '1v': 'Battle.net', '1w': 'BlueStacks', '1x': 'StarDesk', '1y': 'เสียงพูด FiveM', '1z': 'ลิงก์เปิดด้วยเบราว์เซอร์หลัก', '9': 'Apex: เครื่องทดสอบ' };
 // problems already fixed on the master: a report older than this = "fixed, the PC still has to restart once"
-const FIXED = { '1f': '2026-11-18 15:28' };
+// 21 Nov 2026: 1f = mic step counted ONE working WO Mic device as none (PowerShell 5.1 .Count), 3 = EA registry read while the
+// master rewrote it, 1l = OSLink's devcon refused at boot before 19 Nov evening (pinned file content accepted since)
+// 9 Dec 2026: 3 = "Cannot start service EABackgroundService" while the EA app was starting it at logon (now waited for / retried)
+const FIXED = { '1f': '2026-11-21 14:28', '3': '2026-12-09 16:00', '1l': '2026-11-19 20:00' };
 function stepOf(fail) { const id = String(fail).split(' ')[0]; return { id, name: STEP[id] || String(fail).split(':')[0] }; }
 function isFixed(id, reportAt) { return FIXED[id] && reportAt && reportAt < FIXED[id]; }
 const MASTER_IPS = ['192.168.51.201'];
@@ -235,8 +240,10 @@ function ago(m) { return m < 60 ? m + ' นาทีก่อน' : m < 1440 ? M
 
 // ---------- home ----------
 const SVC_FIX = {
-  'รับรายงานสถานะเครื่องลูก': 'เปิดหน้าต่าง PowerShell แบบผู้ดูแล แล้วพิมพ์ <code>schtasks /run /tn OSYNC-ClientReports</code>',
-  'รับไฟล์เซิร์ฟ FiveM จากเครื่องลูก': 'เปิดหน้าต่าง PowerShell แบบผู้ดูแล แล้วพิมพ์ <code>schtasks /run /tn OSYNC-FiveMShare</code>',
+  // 9 Dec 2026: "schtasks /run" only works when the task exists - OSYNC-FiveMShare was never installed on this master, so the
+  // hint is now the -Install command (it creates the task + firewall rule if missing, or restarts it)
+  'รับรายงานสถานะเครื่องลูก': 'เปิดหน้าต่าง PowerShell แบบผู้ดูแล แล้วพิมพ์ <code>powershell -ExecutionPolicy Bypass -File H:\\OSYNC\\System\\Scripts\\Master-ClientReports.ps1 -Install</code>',
+  'รับไฟล์เซิร์ฟ FiveM จากเครื่องลูก': 'เปิดหน้าต่าง PowerShell แบบผู้ดูแล แล้วพิมพ์ <code>powershell -ExecutionPolicy Bypass -File H:\\OSYNC\\System\\Scripts\\Master-FiveMShare.ps1 -Install</code>',
   'ล็อกอิน OSLink ของเครื่องลูก': 'เปิดหน้าต่าง PowerShell แบบผู้ดูแล แล้วพิมพ์ <code>schtasks /run /tn OSYNC-OslinkLogins</code>',
   'ฮับคลังออนไลน์': 'รีสตาร์ตเครื่องแม่ หรือ ดับเบิลคลิก OSYNC.bat แล้วเลือกเมนูเปิดฮับ',
   'ตัวเฝ้าเครื่องแม่ (อัปเดตรายการเกม / ข้อมูลให้เครื่องลูก)': 'ดับเบิลคลิก H:\\OSYNC\\OSYNC.bat แล้วเลือก 2'
@@ -269,18 +276,29 @@ async function loadHome() {
 
 // ---------- client PCs ----------
 let CLIENTS = [];
+// what the PC's Sunshine reports (Client-SunshineLog.ps1, last 48 h) say is wrong - collected only, nothing is fixed by this
+function sunProblems(sl) {
+  if (!sl) return [];
+  const p = [];
+  if (sl.errStreams) p.push('สตรีมที่มี error ' + sl.errStreams + ' ครั้ง' + (sl.lastError ? ': ' + sl.lastError : ''));
+  if (sl.outsideError) p.push('error ตอนไม่มีคนสตรีม: ' + sl.outsideError);
+  if (sl.devProblems) p.push('อุปกรณ์ / ไดรเวอร์มีปัญหา ' + sl.devProblems + ' ตัว');
+  if (!sl.running) p.push('Sunshine ไม่ได้ทำงานตอนส่งรายงาน');
+  return p;
+}
 async function loadClients() {
   $('#cl').innerHTML = '<tr><td colspan="6" class="loading">กำลังโหลด...</td></tr>';
   try { CLIENTS = realClients((await api('/api/clients')).clients); } catch (e) { toast('โหลดรายการเครื่องลูกไม่ได้: ' + e.message, true); return; }
   const probs = {};
   CLIENTS.forEach(x => (x.fails || []).forEach(f => { const s = stepOf(f); if (!isFixed(s.id, x.lastSeen)) { probs[s.name] = (probs[s.name] || 0) + 1; } }));
+  CLIENTS.forEach(x => { if (sunProblems(x.sunLog).length) probs['Sunshine (จาก log)'] = (probs['Sunshine (จาก log)'] || 0) + 1; });
   $('#cl-sum').innerHTML = Object.keys(probs).length ? 'ปัญหาที่เจอ: ' + Object.entries(probs).map(([n, c]) => '<span class="chip bad" onclick="$(\'#cfail\').checked=true;$(\'#cq\').value=\'\';drawClients()">' + esc(n) + ' · ' + c + ' เครื่อง</span>').join('') : '<span class="ok">ทุกเครื่องเปิดผ่านครบ</span>';
   drawClients();
 }
 function drawClients() {
   const q = $('#cq').value.trim().toLowerCase(), onlyFail = $('#cfail').checked;
   const open = c => (c.fails || []).filter(f => !isFixed(stepOf(f).id, c.lastSeen));
-  const list = CLIENTS.filter(c => (!q || (c.pc + ' ' + c.ip).toLowerCase().includes(q)) && (!onlyFail || open(c).length));
+  const list = CLIENTS.filter(c => (!q || (c.pc + ' ' + c.ip).toLowerCase().includes(q)) && (!onlyFail || open(c).length || sunProblems(c.sunLog).length));
   $('#ccount').textContent = list.length + ' เครื่อง';
   $('#cl').innerHTML = list.map(c => {
     const o = open(c), fixedOnes = (c.fails || []).filter(f => isFixed(stepOf(f).id, c.lastSeen));
@@ -289,13 +307,24 @@ function drawClients() {
     else if (o.length) st = '<span class="bad">มีปัญหา: ' + o.map(f => esc(stepOf(f).name)).join(', ') + '</span>';
     else if (fixedOnes.length) st = '<span class="ok">ปกติ</span> <span class="muted">(' + fixedOnes.map(f => esc(stepOf(f).name)).join(', ') + ' แก้แล้ว รอรีบูต)</span>';
     else st = '<span class="ok">ปกติ</span>';
-    const sun = /started|running/.test(c.sunshine) ? '<span class="ok">0JAYSHOP ทำงาน</span>' : /own Sunshine/.test(c.sunshine) ? '<span class="muted">ตัวเดิมของเครื่อง</span>' : '<span class="muted">-</span>';
+    let sun = /started|running/.test(c.sunshine) ? '<span class="ok">0JAYSHOP ทำงาน</span>' : /own Sunshine/.test(c.sunshine) ? '<span class="muted">ตัวเดิมของเครื่อง</span>' : '<span class="muted">-</span>';
+    // 21 Nov 2026: the last customer stream from the PC's Sunshine reports (Client-SunshineLog.ps1)
+    const sl = c.sunLog;
+    if (sl) {
+      const l = sl.last;
+      sun += '<div class="muted" style="font-size:12px">' + (l ? 'สตรีมล่าสุด ' + esc(String(l.start).slice(5, 16)) + ' · จอ ' + esc(l.display || '?') + (l.client ? ' · ลูกค้าขอ ' + esc(l.client) : '') + ' · ' + sl.streams + ' ครั้ง/48 ชม.' : 'ยังไม่มีคนสตรีม (รายงาน ' + esc(sl.at.slice(5)) + ')') + '</div>';
+      const pr = sunProblems(sl);
+      if (pr.length) sun += '<div class="bad" style="font-size:12px">' + pr.map(esc).join('<br>') + '</div>';
+      // 9 Dec 2026: known and minor - the virtual screen stays 1920x1080 when the customer's device asks another size (not counted as a problem)
+      if (sl.resNotSet) sun += '<div class="muted" style="font-size:12px">ปรับจอตามขนาดเครื่องลูกค้าไม่ได้ ' + sl.resNotSet + ' ครั้ง (สตรีมต่อที่ 1920x1080 - ไม่ถือเป็นปัญหา)</div>';
+      sun += ' <a href="#" onclick="showReport(\'' + esc(c.ip) + '\',\'' + esc(c.pc) + '\',\'sunshine\');return false">log Sunshine</a>';
+    }
     const sh = /handed over/.test(c.fivemShare) ? '<span class="ok">ส่งไฟล์เซิร์ฟแล้ว</span>' : /stale/.test(c.fivemShare) ? '<span class="muted">เครื่องอื่นส่งไปก่อน</span>' : /start: cache|offer/.test(c.fivemShare) ? '<span class="muted">รอลูกค้าปิด FiveM</span>' : '<span class="muted">-</span>';
     return '<tr><td><b>' + esc(c.pc) + '</b></td><td>' + esc(c.boot) + ' <span class="muted">(' + ago(c.minutesAgo) + ')</span></td><td>' + st + '</td><td>' + sun + '</td><td>' + sh + '</td><td><button class="b" onclick="showReport(\'' + esc(c.ip) + '\',\'' + esc(c.pc) + '\')">รายละเอียด</button></td></tr>';
   }).join('') || '<tr><td colspan="6" class="muted">ไม่มี</td></tr>';
 }
 ['#cq', '#cfail'].forEach(s => $(s).addEventListener('input', drawClients));
-async function showReport(ip, pc) { try { const r = await api('/api/client?ip=' + encodeURIComponent(ip)); modal(pc + ' · รายงานล่าสุด ' + r.at, r.text); } catch (e) { toast(e.message, true); } }
+async function showReport(ip, pc, kind) { try { const r = await api('/api/client?ip=' + encodeURIComponent(ip) + (kind ? '&kind=' + kind : '')); modal(pc + (kind === 'sunshine' ? ' · รายงาน Sunshine ล่าสุด ' : ' · รายงานล่าสุด ') + r.at, r.text); } catch (e) { toast(kind === 'sunshine' && /no report/.test(e.message) ? 'ยังไม่มีรายงาน Sunshine จากเครื่องนี้' : e.message, true); } }
 
 // ---------- settings: plain names ----------
 // type: onoff | multi (on / off / some PC names) | ask (on / off / ask)
@@ -320,7 +349,22 @@ const OPT = {
   ClientOslinkReset: ['OSLink (รีโมตเล่นเกม)', 'ให้แต่ละเครื่องเป็นเครื่องของตัวเองใน OSLink', 'ไม่ใช้ตัวตนเดียวกับเครื่องแม่', 'multi'],
   ClientOslinkLogin: ['OSLink (รีโมตเล่นเกม)', 'ล็อกอินบัญชีร้านใน OSLink ให้เอง', 'ใช้บัญชีที่ล็อกอินไว้บนเครื่องแม่ (บัญชีอื่นไม่ถูกเก็บ)', 'multi'],
   ClientOslinkStart: ['OSLink (รีโมตเล่นเกม)', 'OSLink เปิดเองตอนเข้า Windows', 'อยู่ในถาดไอคอน ไม่มีหน้าต่าง', 'multi'],
-  ClientOslinkReport: ['ระบบ', 'เครื่องลูกส่งรายงานสถานะมาที่เครื่องแม่', 'ข้อมูลในหน้า "เครื่องลูก" มาจากตรงนี้ (แนะนำให้เปิด)']
+  ClientOslinkReport: ['ระบบ', 'เครื่องลูกส่งรายงานสถานะมาที่เครื่องแม่', 'ข้อมูลในหน้า "เครื่องลูก" มาจากตรงนี้ (แนะนำให้เปิด)'],
+  // 9 Dec 2026: settings added 21 Nov - 3 Dec, before they landed in "อื่น ๆ" with the raw settings.txt comment
+  ClientSunshineLog: ['ระบบ', 'เครื่องลูกส่ง log Sunshine มาให้ดู', 'อ่านอย่างเดียว 24 ชม. หลังเปิดเครื่อง · คอลัมน์ Sunshine ในหน้า "เครื่องลูก"'],
+  ClientFiveMVoice: ['เกม', 'FiveM เสียงพูดพร้อมใช้', 'เปิด Voice Chat + ไมค์ กดปุ่ม N เพื่อพูด (ตอนบูตและทุกครั้งที่กดการ์ด FiveM)'],
+  ClientBlueStacks: ['โปรแกรม', 'BlueStacks (เล่นเกมมือถือ)', 'ใช้จากไดรฟ์เกม - เริ่มทำงานหลังย้าย BlueStacks บนเครื่องแม่แล้ว (OSYNC.bat > 7 > 25)'],
+  ClientStarDesk: ['โปรแกรม', 'StarDesk (รีโมตเล่นเกม)', 'ลงให้เองถ้ายังไม่มี แล้วเปิดขึ้นมาทุกครั้งที่ล็อกอิน (ปุ่ม StarDesk บนเว็บเช่าต้องใช้)', 'multi'],
+  ClientLinkPrompt: ['หน้าจอ', 'ถามว่าจะเปิดลิงก์ด้วยโปรแกรมไหน', 'ปิด = เปิดลิงก์ด้วยเบราว์เซอร์หลักทันที ไม่ขึ้น "Select an app to open this https link"'],
+  ClientParsecPort: ['จอ / สตรีม', 'พอร์ต Parsec แยกเครื่อง (ไม่ชนกัน)', 'KORI01 = 10100, KORI18 = 11800 ... (ParsecPortBase + เลขเครื่อง x 100)'],
+  ClientSunshineFull: ['จอ / สตรีม', 'Sunshine เต็มตัวตอนล็อกอิน (ไม่แนะนำ)', 'ทดลอง 21 พ.ย. ทำให้จอ Zako พังบางเครื่อง - ให้ปิดไว้ ไมค์ใช้ได้แบบปกติอยู่แล้ว'],
+  ClientNoWoMic: ['ทดสอบ / แก้ปัญหา', 'ปิด WO Mic ตอนบูต', 'ใช้ตอนหาสาเหตุเกมดับ (Apex) · ว่าง = ไม่ปิด', 'multi'],
+  ClientBlockCpuz: ['ทดสอบ / แก้ปัญหา', 'กันไดรเวอร์ CPU-Z ของโปรแกรม diskless', 'EA Javelin (Apex) ไม่ชอบไดรเวอร์นี้ · เครื่องที่กันจะไม่เห็นอุณหภูมิ CPU ในโปรแกรม diskless', 'multi'],
+  ClientApexMinimal: ['ทดสอบ / แก้ปัญหา', 'เครื่องทดสอบ Apex แบบเปล่า', 'ทำแค่ขั้น Steam + EA ตอนบูต (ใช้หาสาเหตุเท่านั้น) · ใส่ชื่อเครื่อง คั่นด้วย , / ว่าง = ไม่ใช้'],
+  ClientApexClean: ['ทดสอบ / แก้ปัญหา', 'เครื่องทดสอบ Apex ปิดอุปกรณ์เสมือน', 'ปิด WO Mic / ViGEm / VB-CABLE / Zako ตอนบูต (ใช้หาสาเหตุเท่านั้น) · ใส่ชื่อเครื่อง คั่นด้วย , / ว่าง = ไม่ใช้'],
+  ClientSteamVerify: ['ทดสอบ / แก้ปัญหา', 'ตรวจไฟล์เกม Steam บนเครื่องลูก', 'เทียบไฟล์ทุกตัวกับของ Steam แล้วส่งผลมา (เกมตาม ClientSteamVerifyApps) · ว่าง = ไม่ตรวจ', 'multi'],
+  ClientSteamVerifyApps: ['ทดสอบ / แก้ปัญหา', 'เกมที่จะตรวจไฟล์ (AppID)', 'เช่น 1172470 = Apex · คั่นด้วย ,'],
+  ClientDesktopIcons: ['หน้าจอ', 'ไอคอนเกมที่ให้อยู่บนเดสก์ท็อปด้วย', 'รหัสการ์ดเกม คั่นด้วย , (เช่น fivem, launcher-steam)']
 };
 let SETS = [];
 async function loadSettings() {
@@ -346,7 +390,7 @@ function multiChange(key, sel) {
 function drawSettings() {
   const groups = {};
   SETS.filter(s => s.group === 'client').forEach(s => { const o = OPT[s.key] || ['อื่น ๆ', s.key, s.help, s.onoff ? 'onoff' : 'text']; (groups[o[0]] = groups[o[0]] || []).push([s, o]); });
-  const order = ['ความปลอดภัย', 'หน้าจอ', 'เกม', 'โปรแกรม', 'จอ / สตรีม', 'OSLink (รีโมตเล่นเกม)', 'ระบบ', 'อื่น ๆ'];
+  const order = ['ความปลอดภัย', 'หน้าจอ', 'เกม', 'โปรแกรม', 'จอ / สตรีม', 'OSLink (รีโมตเล่นเกม)', 'ระบบ', 'ทดสอบ / แก้ปัญหา', 'อื่น ๆ'];
   $('#setlist').innerHTML = order.filter(g => groups[g]).map(g => '<div class="box grp"><h3>' + esc(g) + '</h3>' + groups[g].map(([s, o]) => {
     const type = o[3] || (s.onoff ? 'onoff' : 'text');
     const control = type === 'text' ? '<input type="text" value="' + esc(s.value) + '" onchange="saveSetting(\'' + esc(s.key) + '\', this.value)">' : ctl(s, type);

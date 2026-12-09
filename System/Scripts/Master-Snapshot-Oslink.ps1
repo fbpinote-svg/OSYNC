@@ -32,6 +32,9 @@ Write-Host "OSLink $bin : $($lines.Count) files trusted for the clients$(if ($sk
 if ($Check) { $lines | ForEach-Object { Write-Host "  $_" }; exit 0 }
 $out = Join-Path $DataDir 'Oslink'; New-Item -ItemType Directory -Force -Path $out | Out-Null
 $all = @("# OSLink files the clients may trust (Master-Snapshot-Oslink.ps1 on $env:COMPUTERNAME $(Get-Date -Format 'yyyy-MM-dd HH:mm'), bin $bin): SHA256 signer-thumbprint file") + $lines
-[IO.File]::WriteAllLines((Join-Path $out 'trusted.txt'), [string[]]$all, (New-Object Text.UTF8Encoding $false))
+$tf = Join-Path $out 'trusted.txt'
+# only when the list changed (the watcher runs this every hour; a client booting during a rewrite reads half a file)
+if ((Test-Path -LiteralPath $tf) -and ((@(Get-Content -LiteralPath $tf | Where-Object { $_ -notmatch '^#' }) -join '|') -eq ($lines -join '|'))) { Write-Host '  trusted.txt unchanged'; exit 0 }
+[IO.File]::WriteAllLines($tf, [string[]]$all, (New-Object Text.UTF8Encoding $false))
 Write-Host "  -> $out\trusted.txt"
 exit 0

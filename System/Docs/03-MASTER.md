@@ -682,14 +682,15 @@ flowchart TD
   - `Client-OslinkReport.ps1`
   - `Client-SteamVerify.ps1`
   - `Client-GameStart.ps1`
+- ผู้ส่ง `POST /sunshine-report` (21 พ.ย. 2026): `Client-SunshineLog.ps1` ([04 §25](04-CLIENT-BOOT.md#s25)) — เก็บแยกโฟลเดอร์ `Sunshine\` เพราะส่งได้ถึง 40 ฉบับต่อบูต จะดันรายงานบูตของเครื่องหลุดจาก 40 ฉบับล่าสุด
 - ผู้ส่ง `/steam/*`: เมนูเกม (`Menu\source\electron\main.js`: `steamreq:job` / `steamreq:send` / `steamreq:cancel`) เมื่อ `Menu\config.json` `ui.steamRequest` = true
-- ผู้อ่านรายงาน: คอนโซลแอดมิน
+- ผู้อ่านรายงาน: คอนโซลแอดมิน · รายงาน Sunshine: `SunshineLog-Lib.ps1` (คอนโซลหน้าเครื่องลูก และ `Tool-SunshineLogs.ps1` = OSYNC.bat > 7 Tools > 26)
 
 **พารามิเตอร์:**
 
 | ชื่อ | ค่าเริ่ม | ความหมาย |
 |---|---|---|
-| `-Install` | — | (admin, เครื่องแม่เท่านั้น) firewall rule + task + เริ่มทันที |
+| `-Install` | — | (admin, เครื่องแม่เท่านั้น) firewall rule + task + เริ่มทันที · 21 พ.ย. 2026: มี task อยู่แล้ว = หยุดก่อน แล้วลงใหม่ = **เริ่มใหม่ด้วยสคริปต์ล่าสุด** (task ไม่รับการสั่งเริ่มซ้ำขณะตัวเก่ายังรัน) |
 | `-Uninstall` | — | (admin) ลบ task + firewall rule · รายงานยังอยู่ |
 | `-Status` | — | สถานะ task, พอร์ต, จำนวนรายงาน |
 | `-Port` | `ClientReportPort` หรือ 4670 | พอร์ต TCP |
@@ -706,6 +707,7 @@ flowchart TD
 - ตัวบริการ:
   - รายงาน `<Dir>\<ip>-<yyyyMMdd-HHmmss>.txt` (UTF-8 ไม่มี BOM)
   - ลบรายงานเก่าให้เหลือ 40 ไฟล์ล่าสุดต่อ IP
+  - รายงาน Sunshine `<Dir>\Sunshine\<ip>-<yyyyMMdd-HHmmss>.txt` เหลือ 30 ไฟล์ล่าสุดต่อ IP และไม่เกิน 14 วัน
   - งาน Steam ผ่าน `Invoke-SqApi`
 
 **Log:** ไม่มีไฟล์ log ของตัวเอง (แค่ `Write-Host`)
@@ -719,6 +721,7 @@ flowchart TD
    - อ่านหัว + เนื้อตาม `Content-Length` (หยุดที่ 2 MB, timeout 15 วินาที)
    - path `/steam/*` → `Invoke-SqApi` (เนื้อ ≤ 64 KB) → ตอบ JSON (error = 500 + ข้อความ "เครื่องแม่ขัดข้อง")
    - path `/oslink-report` และเนื้อ 1 ไบต์–2 MB → บันทึกไฟล์ แล้วลบไฟล์เกิน 40 ของ IP นั้น
+   - path `/sunshine-report` และเนื้อ 1 ไบต์–2 MB → บันทึกใน `Sunshine\` แล้วลบไฟล์เกิน 30 ของ IP นั้น และไฟล์ที่เก่ากว่า 14 วัน
    - ทุก path ที่ไม่ใช่ `/steam/*` → ตอบ `200 OK`
 
 ```mermaid
@@ -729,6 +732,8 @@ flowchart TD
   rd --> rt{"path"}
   rt -->|"/steam/..."| sq["Invoke-SqApi ตอบ JSON"]
   rt -->|"/oslink-report"| sv["บันทึก ip-เวลา.txt<br/>เก็บ 40 ไฟล์ล่าสุดต่อ IP"]
+  rt -->|"/sunshine-report"| ss["บันทึก Sunshine\ip-เวลา.txt<br/>30 ไฟล์ล่าสุดต่อ IP, 14 วัน"]
+  ss --> ok
   sv --> ok["ตอบ 200 OK"]
   rt -->|"อื่น ๆ"| ok
 ```
@@ -737,13 +742,14 @@ flowchart TD
 
 | ฟังก์ชัน | บรรทัด | หลักการทำงาน |
 |---|---|---|
-| [`Test-LanIp`](../Scripts/Master-ClientReports.ps1#L55) | 55 | แปลง IPv4-mapped เป็น IPv4 · loopback ผ่านเฉพาะ `-AllowLoopback` · ผ่านถ้าเป็น 10.x, 192.168.x, 172.16–31.x |
+| [`Test-LanIp`](../Scripts/Master-ClientReports.ps1#L59) | 59 | แปลง IPv4-mapped เป็น IPv4 · loopback ผ่านเฉพาะ `-AllowLoopback` · ผ่านถ้าเป็น 10.x, 192.168.x, 172.16–31.x |
 
 **ค่าในร้านนี้ตอนนี้:**
 - `ClientReportPort` ไม่ได้ตั้งใน settings.txt → ใช้ **4670**
 - `ClientOslinkReport=on` (เครื่องลูกส่งรายงาน OSLink)
 - `ClientSteamVerify=KORI23`, `ClientSteamVerifyApps=1172470` (KORI23 ส่งผลตรวจไฟล์ Apex มาที่นี่)
 - `Menu\config.json` `ui.steamRequest: true`
+- `ClientSunshineLog=on` (21 พ.ย. 2026) · **listener ที่รันอยู่ตอนนี้ยังเป็นสคริปต์เก่า** (เริ่มตั้งแต่บูตเครื่องแม่ 17 พ.ย.) ตอบ OK ให้ `/sunshine-report` แต่ไม่บันทึก จนกว่าจะรัน `Master-ClientReports.ps1 -Install` แบบ admin หนึ่งครั้ง หรือรีบูตเครื่องแม่
 
 ---
 

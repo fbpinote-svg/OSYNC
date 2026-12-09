@@ -1,6 +1,6 @@
 ﻿# 10 · ดัชนีฟังก์ชันทั้งหมด (สร้างจากโค้ดอัตโนมัติ)
 
-ไฟล์โค้ด 88 ไฟล์ · ฟังก์ชัน 646 ตัว · สร้างเมื่อ 20 Nov 2026 23:09 จากโค้ดใน repo นี้
+ไฟล์โค้ด 95 ไฟล์ · ฟังก์ชัน 690 ตัว · สร้างเมื่อ 9 Dec 2026 15:17 จากโค้ดใน repo นี้
 
 - **PowerShell** อ่านด้วยตัวแยกโค้ดของ PowerShell เอง (AST) จึงได้ชื่อ บรรทัด และพารามิเตอร์ตรงกับโค้ดจริงทุกตัว
 - **JavaScript / JSX** (เมนูเกม) หาจากรูปแบบ `function x(` / `const x = (...) =>` / เมธอดในออบเจ็กต์ ตัวที่เขียนแบบอื่นอาจไม่อยู่ในรายการ
@@ -19,7 +19,7 @@
   - [System/Scripts/Master-OslinkLogins.ps1](#system-scripts-master-oslinklogins-ps1) — 7 ฟังก์ชัน
   - [System/Scripts/Master-Setup.ps1](#system-scripts-master-setup-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Master-Snapshot-BattleNet.ps1](#system-scripts-master-snapshot-battlenet-ps1) — 0 ฟังก์ชัน
-  - [System/Scripts/Master-Snapshot-EA.ps1](#system-scripts-master-snapshot-ea-ps1) — 0 ฟังก์ชัน
+  - [System/Scripts/Master-Snapshot-EA.ps1](#system-scripts-master-snapshot-ea-ps1) — 1 ฟังก์ชัน
   - [System/Scripts/Master-Snapshot-Epic.ps1](#system-scripts-master-snapshot-epic-ps1) — 0 ฟังก์ชัน
   - [System/Scripts/Master-Snapshot-Oslink.ps1](#system-scripts-master-snapshot-oslink-ps1) — 0 ฟังก์ชัน
   - [System/Scripts/Master-Snapshot-Riot.ps1](#system-scripts-master-snapshot-riot-ps1) — 0 ฟังก์ชัน
@@ -34,13 +34,16 @@
   - [System/Scripts/Client-Firewall.ps1](#system-scripts-client-firewall-ps1) — 0 ฟังก์ชัน
   - [System/Scripts/Client-Install.ps1](#system-scripts-client-install-ps1) — 3 ฟังก์ชัน
   - [System/Scripts/Client-Menu.ps1](#system-scripts-client-menu-ps1) — 0 ฟังก์ชัน
-  - [System/Scripts/Client-Mic.ps1](#system-scripts-client-mic-ps1) — 20 ฟังก์ชัน
+  - [System/Scripts/Client-Mic.ps1](#system-scripts-client-mic-ps1) — 25 ฟังก์ชัน
   - [System/Scripts/Client-Parsec.ps1](#system-scripts-client-parsec-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Client-PopupGuard.ps1](#system-scripts-client-popupguard-ps1) — 1 ฟังก์ชัน
   - [System/Scripts/Client-Runtimes.ps1](#system-scripts-client-runtimes-ps1) — 4 ฟังก์ชัน
   - [System/Scripts/Client-Sunshine0J.ps1](#system-scripts-client-sunshine0j-ps1) — 1 ฟังก์ชัน
+  - [System/Scripts/Client-SunshineFull.ps1](#system-scripts-client-sunshinefull-ps1) — 2 ฟังก์ชัน
+  - [System/Scripts/Client-SunshineLog.ps1](#system-scripts-client-sunshinelog-ps1) — 11 ฟังก์ชัน
   - [System/Scripts/Client-Vdd.ps1](#system-scripts-client-vdd-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Client-WinRAR.ps1](#system-scripts-client-winrar-ps1) — 0 ฟังก์ชัน
+  - [System/Scripts/SunshineClient-Lib.ps1](#system-scripts-sunshineclient-lib-ps1) — 5 ฟังก์ชัน
 - **[เครื่องลูก: เกม ตัวเปิดเกม บัญชี](05-CLIENT-GAMES.md)**
   - [System/Scripts/Client-BlueStacks.ps1](#system-scripts-client-bluestacks-ps1) — 0 ฟังก์ชัน
   - [System/Scripts/Client-ClearLogins.ps1](#system-scripts-client-clearlogins-ps1) — 8 ฟังก์ชัน
@@ -49,6 +52,7 @@
   - [System/Scripts/Client-EAC.ps1](#system-scripts-client-eac-ps1) — 0 ฟังก์ชัน
   - [System/Scripts/Client-Epic-Start.ps1](#system-scripts-client-epic-start-ps1) — 1 ฟังก์ชัน
   - [System/Scripts/Client-FiveMShare.ps1](#system-scripts-client-fivemshare-ps1) — 12 ฟังก์ชัน
+  - [System/Scripts/Client-FiveMVoice.ps1](#system-scripts-client-fivemvoice-ps1) — 7 ฟังก์ชัน
   - [System/Scripts/Client-GameStart.ps1](#system-scripts-client-gamestart-ps1) — 3 ฟังก์ชัน
   - [System/Scripts/Client-GtaSettings.ps1](#system-scripts-client-gtasettings-ps1) — 5 ฟังก์ชัน
   - [System/Scripts/Client-NEWTHINGS.ps1](#system-scripts-client-newthings-ps1) — 0 ฟังก์ชัน
@@ -59,6 +63,7 @@
   - [System/Scripts/Client-OslinkReset.ps1](#system-scripts-client-oslinkreset-ps1) — 5 ฟังก์ชัน
   - [System/Scripts/Client-Riot-Start.ps1](#system-scripts-client-riot-start-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Client-Roblox.ps1](#system-scripts-client-roblox-ps1) — 1 ฟังก์ชัน
+  - [System/Scripts/Client-StarDesk.ps1](#system-scripts-client-stardesk-ps1) — 4 ฟังก์ชัน
   - [System/Scripts/Client-Steam-FirstRun.ps1](#system-scripts-client-steam-firstrun-ps1) — 6 ฟังก์ชัน
   - [System/Scripts/Client-SteamVerify.ps1](#system-scripts-client-steamverify-ps1) — 1 ฟังก์ชัน
 - **[โปรแกรมเมนูเกม](06-MENU.md)**
@@ -79,7 +84,7 @@
   - [Menu/tools/_system/imagetool/render.js](#menu-tools-_system-imagetool-render-js) — 0 ฟังก์ชัน
   - [Menu/tools/_system/Set-ExeInfo.mjs](#menu-tools-_system-set-exeinfo-mjs) — 2 ฟังก์ชัน
 - **[คอนโซลแอดมินและคลังออนไลน์](07-CONSOLE-ONLINE-FUNCTIONS.md)**
-  - [System/Console/index.html](#system-console-index-html) — 40 ฟังก์ชัน
+  - [System/Console/index.html](#system-console-index-html) — 41 ฟังก์ชัน
   - [System/Scripts/Console-Server.ps1](#system-scripts-console-server-ps1) — 29 ฟังก์ชัน
   - [System/Scripts/Hub-Server.ps1](#system-scripts-hub-server-ps1) — 7 ฟังก์ชัน
   - [System/Scripts/Online-Library.ps1](#system-scripts-online-library-ps1) — 38 ฟังก์ชัน
@@ -95,6 +100,7 @@
   - [System/Scripts/OSYNC.ps1](#system-scripts-osync-ps1) — 5 ฟังก์ชัน
   - [System/Scripts/Setup-Install.ps1](#system-scripts-setup-install-ps1) — 13 ฟังก์ชัน
   - [System/Scripts/Setup-Plan.ps1](#system-scripts-setup-plan-ps1) — 3 ฟังก์ชัน
+  - [System/Scripts/SunshineLog-Lib.ps1](#system-scripts-sunshinelog-lib-ps1) — 6 ฟังก์ชัน
   - [System/Scripts/Tool-Check.ps1](#system-scripts-tool-check-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Tool-Folder-Icons.ps1](#system-scripts-tool-folder-icons-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Tool-LinkScan.ps1](#system-scripts-tool-linkscan-ps1) — 0 ฟังก์ชัน
@@ -102,6 +108,7 @@
   - [System/Scripts/Tool-Organize-Drive.ps1](#system-scripts-tool-organize-drive-ps1) — 1 ฟังก์ชัน
   - [System/Scripts/Tool-Pack.ps1](#system-scripts-tool-pack-ps1) — 1 ฟังก์ชัน
   - [System/Scripts/Tool-RiotDiag.ps1](#system-scripts-tool-riotdiag-ps1) — 1 ฟังก์ชัน
+  - [System/Scripts/Tool-SunshineLogs.ps1](#system-scripts-tool-sunshinelogs-ps1) — 2 ฟังก์ชัน
   - [System/Scripts/Tool-SunshineProfiles.ps1](#system-scripts-tool-sunshineprofiles-ps1) — 0 ฟังก์ชัน
 
 ## เครื่องแม่
@@ -116,11 +123,11 @@
 <a id="system-scripts-master-clientreports-ps1"></a>
 ### System/Scripts/Master-ClientReports.ps1
 
-111 บรรทัด · 1 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Install`, `Uninstall`, `Status`, `Port`, `Dir`, `AllowLoopback`, `MaxRequests` · [เปิดไฟล์](../Scripts/Master-ClientReports.ps1)
+124 บรรทัด · 1 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Install`, `Uninstall`, `Status`, `Port`, `Dir`, `AllowLoopback`, `MaxRequests` · [เปิดไฟล์](../Scripts/Master-ClientReports.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
-| 1 | [`Test-LanIp`](../Scripts/Master-ClientReports.ps1#L55) | 55-60 | `ip` |  |
+| 1 | [`Test-LanIp`](../Scripts/Master-ClientReports.ps1#L59) | 59-64 | `ip` |  |
 
 <a id="system-scripts-master-fivemshare-ps1"></a>
 ### System/Scripts/Master-FiveMShare.ps1
@@ -224,7 +231,11 @@
 <a id="system-scripts-master-snapshot-ea-ps1"></a>
 ### System/Scripts/Master-Snapshot-EA.ps1
 
-70 บรรทัด · 0 ฟังก์ชัน · [เปิดไฟล์](../Scripts/Master-Snapshot-EA.ps1)
+77 บรรทัด · 1 ฟังก์ชัน · [เปิดไฟล์](../Scripts/Master-Snapshot-EA.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Write-IfChanged`](../Scripts/Master-Snapshot-EA.ps1#L16) | 16-21 | `file`, `text` | 21 Nov 2026: a file is written only when its content changed. The watcher runs this every hour, and a client that booted while the file was being rewritten (... |
 
 <a id="system-scripts-master-snapshot-epic-ps1"></a>
 ### System/Scripts/Master-Snapshot-Epic.ps1
@@ -234,12 +245,12 @@
 <a id="system-scripts-master-snapshot-oslink-ps1"></a>
 ### System/Scripts/Master-Snapshot-Oslink.ps1
 
-37 บรรทัด · 0 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Check` · [เปิดไฟล์](../Scripts/Master-Snapshot-Oslink.ps1)
+40 บรรทัด · 0 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Check` · [เปิดไฟล์](../Scripts/Master-Snapshot-Oslink.ps1)
 
 <a id="system-scripts-master-snapshot-riot-ps1"></a>
 ### System/Scripts/Master-Snapshot-Riot.ps1
 
-50 บรรทัด · 0 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `SharedDrives` · [เปิดไฟล์](../Scripts/Master-Snapshot-Riot.ps1)
+55 บรรทัด · 0 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `SharedDrives` · [เปิดไฟล์](../Scripts/Master-Snapshot-Riot.ps1)
 
 <a id="system-scripts-master-steam-library-ps1"></a>
 ### System/Scripts/Master-Steam-Library.ps1
@@ -332,7 +343,7 @@
 <a id="system-scripts-client-install-ps1"></a>
 ### System/Scripts/Client-Install.ps1
 
-591 บรรทัด · 3 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Boot` · [เปิดไฟล์](../Scripts/Client-Install.ps1)
+737 บรรทัด · 3 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Boot` · [เปิดไฟล์](../Scripts/Client-Install.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
@@ -348,30 +359,35 @@
 <a id="system-scripts-client-mic-ps1"></a>
 ### System/Scripts/Client-Mic.ps1
 
-441 บรรทัด · 20 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `CheckOnly`, `WatchDefaults`, `WatchMinutes` · [เปิดไฟล์](../Scripts/Client-Mic.ps1)
+520 บรรทัด · 25 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `CheckOnly`, `WatchDefaults`, `WatchMinutes` · [เปิดไฟล์](../Scripts/Client-Mic.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
 | 1 | [`Test-X64Exe`](../Scripts/Client-Mic.ps1#L33) | 33-33 | `p` | x64 program? (PE machine 0x8664) |
 | 2 | [`Get-MediaDevice`](../Scripts/Client-Mic.ps1#L40) | 40-44 | `Pattern` |  |
-| 3 | [`Get-WorkingDevice`](../Scripts/Client-Mic.ps1#L47) | 47-49 | `Pattern` | 20 Nov 2026: only a device that WORKS counts - Windows can keep a root device with no driver (empty class and name, only the HardwareID; the master has one f... |
-| 4 | [`Wait-WoMic`](../Scripts/Client-Mic.ps1#L52) | 52-56 | `Seconds` | 20 Nov 2026 evening: at boot the image's own WO Mic device can need well over a minute to start. Wait for it: returns the working device(s) and the seconds w... |
-| 5 | [`Show-WoMicState`](../Scripts/Client-Mic.ps1#L57) | 57-62 | - |  |
-| 6 | [`Find-WoMicClient`](../Scripts/Client-Mic.ps1#L63) | 63-75 | - |  |
-| 7 | [`Invoke-Setup`](../Scripts/Client-Mic.ps1#L78) | 78-86 | `Exe`, `Arguments`, `Seconds` | runs a setup hidden; stops it (and what it started) when it is still busy after $Seconds - a setup waiting on a window nobody can see (SYSTEM at boot) must n... |
-| 8 | [`Get-EndpointName`](../Scripts/Client-Mic.ps1#L151) | 151-155 | `Id` |  |
-| 9 | [`Get-AudioDefaults`](../Scripts/Client-Mic.ps1#L156) | 156-161 | - |  |
-| 10 | [`Show-AudioDefaults`](../Scripts/Client-Mic.ps1#L162) | 162-165 | `When` |  |
-| 11 | [`Get-RealEndpoint`](../Scripts/Client-Mic.ps1#L169) | 169-173 | `Flow` | the PC's own active speaker (flow 0) / mic (flow 1): not ours, not another program's virtual device |
-| 12 | [`WLog`](../Scripts/Client-Mic.ps1#L177) | 177-177 | `s` |  |
-| 13 | [`Get-Devcon`](../Scripts/Client-Mic.ps1#L206) | 206-213 | - | x64 client) - then OSLink's x64 devcon is used (game disk, signed by its maker, the same one Client-OslinkDrivers uses) 19 Nov 2026: "UnknownError" = its roo... |
-| 14 | [`Test-WoMicPackage`](../Scripts/Client-Mic.ps1#L217) | 217-229 | - | WO Mic's x64 driver for the direct install (Tools\WOMic\driver): 2.1.0.0 out of WOMicClientSetup6.4.exe, signed by Microsoft (Windows Hardware Compatibility ... |
-| 15 | [`Format-DevconExit`](../Scripts/Client-Mic.ps1#L231) | 231-231 | `r` | devcon exit codes: 0 done, 1 done but Windows wants a restart, 2 failed |
-| 16 | [`Show-Sound`](../Scripts/Client-Mic.ps1#L236) | 236-239 | `When` | Owner, 20 Nov 2026: only the sound / mic drivers of OUR menu system (WO Mic, VB-CABLE) are handled here - never the PC's own sound card, Windows' sound servi... |
-| 17 | [`Get-VbBroken`](../Scripts/Client-Mic.ps1#L326) | 326-326 | - | root device(s) with VB-CABLE's HardwareID but no working driver (the setup / an old install left them) |
-| 18 | [`Restore-AudioDefaults`](../Scripts/Client-Mic.ps1#L328) | 328-342 | `before` | Windows may switch the default to the new CABLE device a moment after it appears: watch ~20 s, put the old one back |
-| 19 | [`Get-VbEndpoints`](../Scripts/Client-Mic.ps1#L406) | 406-417 | - | on "CABLE Output". A VB-CABLE speaker / mic that was disabled (in the image; several PCs show one renamed "NOT USE") is not seen at all - so they are enabled... |
-| 20 | [`Format-EpState`](../Scripts/Client-Mic.ps1#L418) | 418-418 | `s` |  |
+| 3 | [`Get-WorkingDevice`](../Scripts/Client-Mic.ps1#L50) | 50-52 | `Pattern` | FAIL on 8-9 Windows 10 PCs (the report beside it showed ROOT\MEDIA\0001 WO Mic Device status OK) 20 Nov 2026: only a device that WORKS counts - Windows can k... |
+| 4 | [`Wait-WoMic`](../Scripts/Client-Mic.ps1#L55) | 55-59 | `Seconds` | 20 Nov 2026 evening: at boot the image's own WO Mic device can need well over a minute to start. Wait for it: returns the working device(s) and the seconds w... |
+| 5 | [`Show-WoMicState`](../Scripts/Client-Mic.ps1#L60) | 60-65 | - |  |
+| 6 | [`Find-WoMicClient`](../Scripts/Client-Mic.ps1#L66) | 66-78 | - |  |
+| 7 | [`Invoke-Setup`](../Scripts/Client-Mic.ps1#L81) | 81-89 | `Exe`, `Arguments`, `Seconds` | runs a setup hidden; stops it (and what it started) when it is still busy after $Seconds - a setup waiting on a window nobody can see (SYSTEM at boot) must n... |
+| 8 | [`Get-EndpointName`](../Scripts/Client-Mic.ps1#L154) | 154-158 | `Id` |  |
+| 9 | [`Get-AudioDefaults`](../Scripts/Client-Mic.ps1#L159) | 159-164 | - |  |
+| 10 | [`Show-AudioDefaults`](../Scripts/Client-Mic.ps1#L165) | 165-168 | `When` |  |
+| 11 | [`Get-RealEndpoint`](../Scripts/Client-Mic.ps1#L172) | 172-176 | `Flow` | the PC's own active speaker (flow 0) / mic (flow 1): not ours, not another program's virtual device |
+| 12 | [`WLog`](../Scripts/Client-Mic.ps1#L180) | 180-180 | `s` |  |
+| 13 | [`Get-Devcon`](../Scripts/Client-Mic.ps1#L209) | 209-216 | - | x64 client) - then OSLink's x64 devcon is used (game disk, signed by its maker, the same one Client-OslinkDrivers uses) 19 Nov 2026: "UnknownError" = its roo... |
+| 14 | [`Test-WoMicPackage`](../Scripts/Client-Mic.ps1#L220) | 220-232 | - | WO Mic's x64 driver for the direct install (Tools\WOMic\driver): 2.1.0.0 out of WOMicClientSetup6.4.exe, signed by Microsoft (Windows Hardware Compatibility ... |
+| 15 | [`Format-DevconExit`](../Scripts/Client-Mic.ps1#L234) | 234-234 | `r` | devcon exit codes: 0 done, 1 done but Windows wants a restart, 2 failed |
+| 16 | [`Show-Sound`](../Scripts/Client-Mic.ps1#L239) | 239-242 | `When` | Owner, 20 Nov 2026: only the sound / mic drivers of OUR menu system (WO Mic, VB-CABLE) are handled here - never the PC's own sound card, Windows' sound servi... |
+| 17 | [`Get-OurEndpoints`](../Scripts/Client-Mic.ps1#L247) | 247-258 | `AdapterPattern` | ---------- speakers / mics of OUR devices in Windows' list (MMDevices) ---------- MMDevices registry: DeviceState 1 active, 2 disabled (switched off in the S... |
+| 18 | [`Format-EpState`](../Scripts/Client-Mic.ps1#L259) | 259-259 | `s` |  |
+| 19 | [`Get-VbBroken`](../Scripts/Client-Mic.ps1#L270) | 270-270 | - | root device(s) with VB-CABLE's HardwareID but no working driver (the setup / an old install left them) |
+| 20 | [`Restore-AudioDefaults`](../Scripts/Client-Mic.ps1#L272) | 272-286 | `before` | Windows may switch the default to the new CABLE device a moment after it appears: watch ~20 s, put the old one back |
+| 21 | [`Get-VbEndpoints`](../Scripts/Client-Mic.ps1#L353) | 353-353 | - | on "CABLE Output". A VB-CABLE speaker / mic that was disabled (in the image; several PCs show one renamed "NOT USE") is not seen at all - so they are enabled... |
+| 22 | [`Get-WoMicEndpoint`](../Scripts/Client-Mic.ps1#L453) | 453-453 | - | it is not active: 1 switched off in the Sound panel -&gt; enabled 2 still not -&gt; the WO Mic device is restarted (Windows builds its microphone again) 3 st... |
+| 23 | [`Test-WoMicEndpoint`](../Scripts/Client-Mic.ps1#L454) | 454-457 | - |  |
+| 24 | [`Wait-WoMicEndpoint`](../Scripts/Client-Mic.ps1#L458) | 458-458 | `Seconds` |  |
+| 25 | [`Show-WoMicEndpoint`](../Scripts/Client-Mic.ps1#L459) | 459-462 | `When` |  |
 
 <a id="system-scripts-client-parsec-ps1"></a>
 ### System/Scripts/Client-Parsec.ps1
@@ -413,6 +429,35 @@
 |---|---|---|---|---|
 | 1 | [`Log`](../Scripts/Client-Sunshine0J.ps1#L21) | 21-21 | `m` |  |
 
+<a id="system-scripts-client-sunshinefull-ps1"></a>
+### System/Scripts/Client-SunshineFull.ps1
+
+86 บรรทัด · 2 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Check` · [เปิดไฟล์](../Scripts/Client-SunshineFull.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Log`](../Scripts/Client-SunshineFull.ps1#L21) | 21-21 | `m` |  |
+| 2 | [`Get-Mine`](../Scripts/Client-SunshineFull.ps1#L43) | 43-43 | - |  |
+
+<a id="system-scripts-client-sunshinelog-ps1"></a>
+### System/Scripts/Client-SunshineLog.ps1
+
+282 บรรทัด · 11 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Watch`, `Minutes`, `Report`, `Phase`, `Print`, `LogFile` · [เปิดไฟล์](../Scripts/Client-SunshineLog.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Get-SessionFacts`](../Scripts/Client-SunshineLog.ps1#L27) | 27-68 | `lines` | key facts of one stream (or of the whole log when there was none): what the customer asked for, what Sunshine used |
+| 2 | [`Split-Sessions`](../Scripts/Client-SunshineLog.ps1#L71) | 71-85 | `lines` | the log cut into streams: a stream runs from its launch ($reLaunch) to the next launch after its end lines; what lies outside any stream is one "outside" part |
+| 3 | [`Format-Facts`](../Scripts/Client-SunshineLog.ps1#L86) | 86-86 | `f` |  |
+| 4 | [`Get-DisplayState`](../Scripts/Client-SunshineLog.ps1#L89) | 89-111 | - | ---------- the PC: screens, devices, Windows logs ---------- |
+| 5 | [`Get-DriverState`](../Scripts/Client-SunshineLog.ps1#L114) | 114-129 | - |  |
+| 6 | [`Get-WindowsLogs`](../Scripts/Client-SunshineLog.ps1#L130) | 130-164 | `since` |  |
+| 7 | [`New-SunshineReport`](../Scripts/Client-SunshineLog.ps1#L167) | 167-214 | `ph`, `from`, `inst`, `lines` | ---------- one report ---------- |
+| 8 | [`Send-Report`](../Scripts/Client-SunshineLog.ps1#L215) | 215-221 | `text` |  |
+| 9 | [`Get-LinesSince`](../Scripts/Client-SunshineLog.ps1#L222) | 222-225 | `inst`, `from` |  |
+| 10 | [`New-FileInstance`](../Scripts/Client-SunshineLog.ps1#L227) | 227-227 | - |  |
+| 11 | [`Send-Phase`](../Scripts/Client-SunshineLog.ps1#L243) | 243-243 | `ph`, `from` |  |
+
 <a id="system-scripts-client-vdd-ps1"></a>
 ### System/Scripts/Client-Vdd.ps1
 
@@ -427,6 +472,19 @@
 ### System/Scripts/Client-WinRAR.ps1
 
 55 บรรทัด · 0 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `CheckOnly` · [เปิดไฟล์](../Scripts/Client-WinRAR.ps1)
+
+<a id="system-scripts-sunshineclient-lib-ps1"></a>
+### System/Scripts/SunshineClient-Lib.ps1
+
+67 บรรทัด · 5 ฟังก์ชัน · [เปิดไฟล์](../Scripts/SunshineClient-Lib.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Get-SunshineInstances`](../Scripts/SunshineClient-Lib.ps1#L5) | 5-25 | - | Used by Client-SunshineLog.ps1 (the log reports) and Client-FiveMVoice.ps1 (is a customer streaming in right now?). Reads only. ---------- the Sunshine on th... |
+| 2 | [`Get-ActiveSunshine`](../Scripts/SunshineClient-Lib.ps1#L26) | 26-26 | - |  |
+| 3 | [`Read-LogBytes`](../Scripts/SunshineClient-Lib.ps1#L30) | 30-38 | `file`, `from` | ---------- the log ---------- the file is open in Sunshine: read with FileShare.ReadWrite; from byte $From (the watcher keeps its place) |
+| 4 | [`ConvertFrom-Log`](../Scripts/SunshineClient-Lib.ps1#L40) | 40-50 | `text` | "[2026-11-20 22:37:07.839]: Info: text" -&gt; Time / Level / Text (a line without a time belongs to the line before) |
+| 5 | [`Test-SunshineStreaming`](../Scripts/SunshineClient-Lib.ps1#L60) | 60-67 | `inst` | is a customer streaming in right now? the last stream start in the log comes after the last end line (and after boot) |
 
 ## เครื่องลูก: เกม ตัวเปิดเกม บัญชี
 
@@ -466,7 +524,7 @@
 <a id="system-scripts-client-ea-ps1"></a>
 ### System/Scripts/Client-EA.ps1
 
-101 บรรทัด · 1 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Autostart`, `Uninstall`, `DryRun` · [เปิดไฟล์](../Scripts/Client-EA.ps1)
+111 บรรทัด · 1 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Autostart`, `Uninstall`, `DryRun` · [เปิดไฟล์](../Scripts/Client-EA.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
@@ -506,16 +564,31 @@
 | 11 | [`Send-Ahead`](../Scripts/Client-FiveMShare.ps1#L124) | 124-141 | - | while FiveM runs: send the finished new files ahead |
 | 12 | [`Send-Final`](../Scripts/Client-FiveMShare.ps1#L143) | 143-171 | - | FiveM closed: the rest + the index, then the master takes it |
 
+<a id="system-scripts-client-fivemvoice-ps1"></a>
+### System/Scripts/Client-FiveMVoice.ps1
+
+134 บรรทัด · 7 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Launch`, `Boot`, `Print` · [เปิดไฟล์](../Scripts/Client-FiveMVoice.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Note`](../Scripts/Client-FiveMVoice.ps1#L24) | 24-24 | `s` |  |
+| 2 | [`Get-DsList`](../Scripts/Client-FiveMVoice.ps1#L58) | 58-58 | `capture` | FiveM's number = the place in DirectSound's list without its first, guid-less "Primary" entry (FiveM's MumbleVoice.cpp) |
+| 3 | [`Find-ByGuid`](../Scripts/Client-FiveMVoice.ps1#L59) | 59-59 | `list`, `endpointId` |  |
+| 4 | [`Find-ByName`](../Scripts/Client-FiveMVoice.ps1#L60) | 60-60 | `list`, `needle` |  |
+| 5 | [`Get-VoiceDevices`](../Scripts/Client-FiveMVoice.ps1#L62) | 62-92 | `streamCheck` |  |
+| 6 | [`Set-FiveMCfg`](../Scripts/Client-FiveMVoice.ps1#L96) | 96-109 | `file`, `values` | ---------- fivem.cfg ---------- seta "profile_x" "v" lines: replaced when there, added when not; the rest of the file stays as FiveM wrote it |
+| 7 | [`Get-Values`](../Scripts/Client-FiveMVoice.ps1#L110) | 110-119 | `dev` |  |
+
 <a id="system-scripts-client-gamestart-ps1"></a>
 ### System/Scripts/Client-GameStart.ps1
 
-134 บรรทัด · 3 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Id`, `Check` · [เปิดไฟล์](../Scripts/Client-GameStart.ps1)
+158 บรรทัด · 3 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Id`, `Check` · [เปิดไฟล์](../Scripts/Client-GameStart.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
 | 1 | [`Note`](../Scripts/Client-GameStart.ps1#L15) | 15-18 | `s` |  |
 | 2 | [`Get-Ver`](../Scripts/Client-GameStart.ps1#L19) | 19-19 | `p` |  |
-| 3 | [`Send-Master`](../Scripts/Client-GameStart.ps1#L107) | 107-112 | `result` | ---- tell the master (short line, never waits long) ----------------------------------------------------------------------- |
+| 3 | [`Send-Master`](../Scripts/Client-GameStart.ps1#L124) | 124-132 | `result` | ---- tell the master (short line, never waits long) ----------------------------------------------------------------------- |
 
 <a id="system-scripts-client-gtasettings-ps1"></a>
 ### System/Scripts/Client-GtaSettings.ps1
@@ -623,6 +696,18 @@
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
 | 1 | [`Log`](../Scripts/Client-Roblox.ps1#L15) | 15-18 | `m` |  |
+
+<a id="system-scripts-client-stardesk-ps1"></a>
+### System/Scripts/Client-StarDesk.ps1
+
+93 บรรทัด · 4 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `CheckOnly` · [เปิดไฟล์](../Scripts/Client-StarDesk.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Find-StarDesk`](../Scripts/Client-StarDesk.ps1#L22) | 22-31 | - | where StarDesk.exe is on this PC: our place, then what the setup wrote under Uninstall |
+| 2 | [`Get-Devices`](../Scripts/Client-StarDesk.ps1#L33) | 33-37 | - | StarDesk's own devices + every display / sound device, one line each (to compare before / after the setup) |
+| 3 | [`Get-State`](../Scripts/Client-StarDesk.ps1#L38) | 38-49 | - |  |
+| 4 | [`Save-ExePath`](../Scripts/Client-StarDesk.ps1#L50) | 50-53 | `exe` |  |
 
 <a id="system-scripts-client-steam-firstrun-ps1"></a>
 ### System/Scripts/Client-Steam-FirstRun.ps1
@@ -1003,7 +1088,7 @@
 <a id="system-console-index-html"></a>
 ### System/Console/index.html
 
-502 บรรทัด · 40 ฟังก์ชัน · [เปิดไฟล์](../Console/index.html)
+546 บรรทัด · 41 ฟังก์ชัน · [เปิดไฟล์](../Console/index.html)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
@@ -1013,77 +1098,78 @@
 | 4 | [`modal`](../Console/index.html#L207) | 207 | `title`, `text` | rep-t').textContent = title; $('#rep-x').textContent = text; $('#rep').classList.add('on'); } |
 | 5 | [`openPage`](../Console/index.html#L211) | 211 | `p` |  |
 | 6 | [`openSub`](../Console/index.html#L218) | 218 | `id` |  |
-| 7 | [`stepOf`](../Console/index.html#L230) | 230 | `fail` |  |
-| 8 | [`isFixed`](../Console/index.html#L231) | 231 | `id`, `reportAt` |  |
-| 9 | [`realClients`](../Console/index.html#L233) | 233 | `list` |  |
-| 10 | [`ago`](../Console/index.html#L234) | 234 | `m` |  |
-| 11 | [`loadHome`](../Console/index.html#L244) | 244 | - |  |
-| 12 | [`k`](../Console/index.html#L263) | 263 | `n`, `l`, `cls` |  |
-| 13 | [`loadClients`](../Console/index.html#L272) | 272 | - |  |
-| 14 | [`drawClients`](../Console/index.html#L280) | 280 | - |  |
-| 15 | [`showReport`](../Console/index.html#L298) | 298 | `ip`, `pc` |  |
-| 16 | [`loadSettings`](../Console/index.html#L326) | 326 | - |  |
-| 17 | [`ctl`](../Console/index.html#L331) | 331 | `s`, `type` |  |
-| 18 | [`multiChange`](../Console/index.html#L341) | 341 | `key`, `sel` |  |
-| 19 | [`drawSettings`](../Console/index.html#L346) | 346 | - |  |
-| 20 | [`saveSetting`](../Console/index.html#L356) | 356 | `key`, `value` |  |
-| 21 | [`loadRaw`](../Console/index.html#L360) | 360 | - |  |
-| 22 | [`drawRaw`](../Console/index.html#L361) | 361 | - |  |
-| 23 | [`loadShop`](../Console/index.html#L371) | 371 | - |  |
-| 24 | [`shopBody`](../Console/index.html#L375) | 375 | - | sh-api').value.trim(), machineId: $('#sh-mid').value.trim(), brandName: $('#sh-brand').value.trim(), menuOnly: !$('#sh-timer').checked, sidePanel: $('#sh-sid... |
-| 25 | [`saveShop`](../Console/index.html#L376) | 376 | - |  |
-| 26 | [`testShop`](../Console/index.html#L381) | 381 | - |  |
-| 27 | [`showDoc`](../Console/index.html#L385) | 385 | - |  |
-| 28 | [`loadGames`](../Console/index.html#L388) | 388 | - | ---------- games ---------- |
-| 29 | [`drawGames`](../Console/index.html#L395) | 395 | - |  |
-| 30 | [`saveGame`](../Console/index.html#L421) | 421 | `btn` |  |
-| 31 | [`pickIcon`](../Console/index.html#L427) | 427 | `id` |  |
-| 32 | [`resetIcon`](../Console/index.html#L433) | 433 | `id` |  |
-| 33 | [`runUpdate`](../Console/index.html#L434) | 434 | - |  |
-| 34 | [`loadDrives`](../Console/index.html#L437) | 437 | - | ---------- drives ---------- |
-| 35 | [`addDrive`](../Console/index.html#L458) | 458 | `letter` |  |
-| 36 | [`removeDrive`](../Console/index.html#L464) | 464 | `path` |  |
-| 37 | [`loadOnline`](../Console/index.html#L471) | 471 | - |  |
-| 38 | [`publish`](../Console/index.html#L487) | 487 | - |  |
-| 39 | [`pull`](../Console/index.html#L488) | 488 | `key` |  |
-| 40 | [`loadStatus`](../Console/index.html#L491) | 491 | - | ---------- status ---------- |
+| 7 | [`stepOf`](../Console/index.html#L235) | 235 | `fail` |  |
+| 8 | [`isFixed`](../Console/index.html#L236) | 236 | `id`, `reportAt` |  |
+| 9 | [`realClients`](../Console/index.html#L238) | 238 | `list` |  |
+| 10 | [`ago`](../Console/index.html#L239) | 239 | `m` |  |
+| 11 | [`loadHome`](../Console/index.html#L251) | 251 | - |  |
+| 12 | [`k`](../Console/index.html#L270) | 270 | `n`, `l`, `cls` |  |
+| 13 | [`sunProblems`](../Console/index.html#L280) | 280 | `sl` | what the PC's Sunshine reports (Client-SunshineLog.ps1, last 48 h) say is wrong - collected only, nothing is fixed by this |
+| 14 | [`loadClients`](../Console/index.html#L289) | 289 | - |  |
+| 15 | [`drawClients`](../Console/index.html#L298) | 298 | - |  |
+| 16 | [`showReport`](../Console/index.html#L327) | 327 | `ip`, `pc`, `kind` |  |
+| 17 | [`loadSettings`](../Console/index.html#L370) | 370 | - |  |
+| 18 | [`ctl`](../Console/index.html#L375) | 375 | `s`, `type` |  |
+| 19 | [`multiChange`](../Console/index.html#L385) | 385 | `key`, `sel` |  |
+| 20 | [`drawSettings`](../Console/index.html#L390) | 390 | - |  |
+| 21 | [`saveSetting`](../Console/index.html#L400) | 400 | `key`, `value` |  |
+| 22 | [`loadRaw`](../Console/index.html#L404) | 404 | - |  |
+| 23 | [`drawRaw`](../Console/index.html#L405) | 405 | - |  |
+| 24 | [`loadShop`](../Console/index.html#L415) | 415 | - |  |
+| 25 | [`shopBody`](../Console/index.html#L419) | 419 | - | sh-api').value.trim(), machineId: $('#sh-mid').value.trim(), brandName: $('#sh-brand').value.trim(), menuOnly: !$('#sh-timer').checked, sidePanel: $('#sh-sid... |
+| 26 | [`saveShop`](../Console/index.html#L420) | 420 | - |  |
+| 27 | [`testShop`](../Console/index.html#L425) | 425 | - |  |
+| 28 | [`showDoc`](../Console/index.html#L429) | 429 | - |  |
+| 29 | [`loadGames`](../Console/index.html#L432) | 432 | - | ---------- games ---------- |
+| 30 | [`drawGames`](../Console/index.html#L439) | 439 | - |  |
+| 31 | [`saveGame`](../Console/index.html#L465) | 465 | `btn` |  |
+| 32 | [`pickIcon`](../Console/index.html#L471) | 471 | `id` |  |
+| 33 | [`resetIcon`](../Console/index.html#L477) | 477 | `id` |  |
+| 34 | [`runUpdate`](../Console/index.html#L478) | 478 | - |  |
+| 35 | [`loadDrives`](../Console/index.html#L481) | 481 | - | ---------- drives ---------- |
+| 36 | [`addDrive`](../Console/index.html#L502) | 502 | `letter` |  |
+| 37 | [`removeDrive`](../Console/index.html#L508) | 508 | `path` |  |
+| 38 | [`loadOnline`](../Console/index.html#L515) | 515 | - |  |
+| 39 | [`publish`](../Console/index.html#L531) | 531 | - |  |
+| 40 | [`pull`](../Console/index.html#L532) | 532 | `key` |  |
+| 41 | [`loadStatus`](../Console/index.html#L535) | 535 | - | ---------- status ---------- |
 
 <a id="system-scripts-console-server-ps1"></a>
 ### System/Scripts/Console-Server.ps1
 
-484 บรรทัด · 29 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Port`, `Register`, `Unregister`, `AllowStop`, `TestRoot` · [เปิดไฟล์](../Scripts/Console-Server.ps1)
+496 บรรทัด · 29 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Port`, `Register`, `Unregister`, `AllowStop`, `TestRoot` · [เปิดไฟล์](../Scripts/Console-Server.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
-| 1 | [`Read-JsonFile`](../Scripts/Console-Server.ps1#L48) | 48-48 | `f` | ---------- files ---------- |
-| 2 | [`Write-TextFile`](../Scripts/Console-Server.ps1#L49) | 49-55 | `f`, `text` |  |
-| 3 | [`Set-SettingLine`](../Scripts/Console-Server.ps1#L57) | 57-64 | `Name`, `Value` | settings.txt: change one Key=Value line (comments and the rest stay), add it at the end when missing |
-| 4 | [`Invoke-GameList`](../Scripts/Console-Server.ps1#L65) | 65-68 | - |  |
-| 5 | [`Get-Cats`](../Scripts/Console-Server.ps1#L72) | 72-79 | - | ---------- games ---------- categories: the standard ones + every category the shop already uses (menu + extra-games.json, e.g. "Anime RPG") |
-| 6 | [`Get-ExtraIndex`](../Scripts/Console-Server.ps1#L82) | 82-95 | - | extra-games.json per id: a game added by hand has an entry with "exe" (its own title / cat); a scanner game's changes - and hiding a hand-added game - are an... |
-| 7 | [`Get-ConsoleGames`](../Scripts/Console-Server.ps1#L96) | 96-114 | - |  |
-| 8 | [`Set-Prop`](../Scripts/Console-Server.ps1#L116) | 116-116 | `o`, `k`, `v` | set a property in place (keeps the order of a hand-written entry), add it when missing |
-| 9 | [`Set-GameOverride`](../Scripts/Console-Server.ps1#L117) | 117-149 | `id`, `body` |  |
-| 10 | [`Set-GameIcon`](../Scripts/Console-Server.ps1#L150) | 150-162 | `id`, `b64` |  |
-| 11 | [`Remove-GameIcon`](../Scripts/Console-Server.ps1#L163) | 163-165 | `id` |  |
-| 12 | [`Test-MenuImage`](../Scripts/Console-Server.ps1#L168) | 168-177 | `f` |  |
-| 13 | [`Test-DisklessDisk`](../Scripts/Console-Server.ps1#L182) | 182-187 | `letter` | ---------- drives ---------- a disk of the diskless program (LW: kimage\ = images, kwrite\ = client write-back; other brands: images / cache) - never a game ... |
-| 14 | [`Get-ConsoleDrives`](../Scripts/Console-Server.ps1#L188) | 188-223 | - |  |
-| 15 | [`Add-GameDrive`](../Scripts/Console-Server.ps1#L224) | 224-258 | `body` |  |
-| 16 | [`Remove-GameDrive`](../Scripts/Console-Server.ps1#L259) | 259-264 | `path` |  |
-| 17 | [`Get-ConsoleStatus`](../Scripts/Console-Server.ps1#L269) | 269-281 | - | ---------- status ---------- fast (no process list - that took 2-5 s): the watcher holds the mutex Local\OSYNC-Master-Watch while it runs; which OSYNC folder... |
-| 18 | [`Get-ReportDirs`](../Scripts/Console-Server.ps1#L285) | 285-285 | - | ---------- overview / client PCs / settings / shop systems (18 Nov 2026: "easier to manage, in Thai") ---------- client PCs' status reports (Client-OslinkRep... |
-| 19 | [`Get-ReportFiles`](../Scripts/Console-Server.ps1#L286) | 286-286 | - |  |
-| 20 | [`Read-ReportHead`](../Scripts/Console-Server.ps1#L287) | 287-292 | `f` |  |
-| 21 | [`Get-ConsoleClients`](../Scripts/Console-Server.ps1#L293) | 293-317 | - |  |
-| 22 | [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L318) | 318-323 | `ip` |  |
-| 23 | [`Get-ConsoleOverview`](../Scripts/Console-Server.ps1#L324) | 324-350 | - |  |
-| 24 | [`Get-SettingsView`](../Scripts/Console-Server.ps1#L352) | 352-364 | - | settings.txt for the console: every Key=Value with the comment lines just above it as its help |
-| 25 | [`Set-ConsoleSetting`](../Scripts/Console-Server.ps1#L365) | 365-370 | `key`, `value` |  |
-| 26 | [`Get-ShopView`](../Scripts/Console-Server.ps1#L374) | 374-379 | - |  |
-| 27 | [`Set-JsonScalar`](../Scripts/Console-Server.ps1#L380) | 380-384 | `text`, `key`, `json` |  |
-| 28 | [`Set-ShopConfig`](../Scripts/Console-Server.ps1#L385) | 385-398 | `b` |  |
-| 29 | [`Test-ShopApi`](../Scripts/Console-Server.ps1#L399) | 399-407 | `b` |  |
+| 1 | [`Read-JsonFile`](../Scripts/Console-Server.ps1#L49) | 49-49 | `f` | ---------- files ---------- |
+| 2 | [`Write-TextFile`](../Scripts/Console-Server.ps1#L50) | 50-56 | `f`, `text` |  |
+| 3 | [`Set-SettingLine`](../Scripts/Console-Server.ps1#L58) | 58-65 | `Name`, `Value` | settings.txt: change one Key=Value line (comments and the rest stay), add it at the end when missing |
+| 4 | [`Invoke-GameList`](../Scripts/Console-Server.ps1#L66) | 66-69 | - |  |
+| 5 | [`Get-Cats`](../Scripts/Console-Server.ps1#L73) | 73-80 | - | ---------- games ---------- categories: the standard ones + every category the shop already uses (menu + extra-games.json, e.g. "Anime RPG") |
+| 6 | [`Get-ExtraIndex`](../Scripts/Console-Server.ps1#L83) | 83-96 | - | extra-games.json per id: a game added by hand has an entry with "exe" (its own title / cat); a scanner game's changes - and hiding a hand-added game - are an... |
+| 7 | [`Get-ConsoleGames`](../Scripts/Console-Server.ps1#L97) | 97-115 | - |  |
+| 8 | [`Set-Prop`](../Scripts/Console-Server.ps1#L117) | 117-117 | `o`, `k`, `v` | set a property in place (keeps the order of a hand-written entry), add it when missing |
+| 9 | [`Set-GameOverride`](../Scripts/Console-Server.ps1#L118) | 118-150 | `id`, `body` |  |
+| 10 | [`Set-GameIcon`](../Scripts/Console-Server.ps1#L151) | 151-163 | `id`, `b64` |  |
+| 11 | [`Remove-GameIcon`](../Scripts/Console-Server.ps1#L164) | 164-166 | `id` |  |
+| 12 | [`Test-MenuImage`](../Scripts/Console-Server.ps1#L169) | 169-178 | `f` |  |
+| 13 | [`Test-DisklessDisk`](../Scripts/Console-Server.ps1#L183) | 183-188 | `letter` | ---------- drives ---------- a disk of the diskless program (LW: kimage\ = images, kwrite\ = client write-back; other brands: images / cache) - never a game ... |
+| 14 | [`Get-ConsoleDrives`](../Scripts/Console-Server.ps1#L189) | 189-224 | - |  |
+| 15 | [`Add-GameDrive`](../Scripts/Console-Server.ps1#L225) | 225-259 | `body` |  |
+| 16 | [`Remove-GameDrive`](../Scripts/Console-Server.ps1#L260) | 260-265 | `path` |  |
+| 17 | [`Get-ConsoleStatus`](../Scripts/Console-Server.ps1#L270) | 270-282 | - | ---------- status ---------- fast (no process list - that took 2-5 s): the watcher holds the mutex Local\OSYNC-Master-Watch while it runs; which OSYNC folder... |
+| 18 | [`Get-ReportDirs`](../Scripts/Console-Server.ps1#L286) | 286-286 | - | ---------- overview / client PCs / settings / shop systems (18 Nov 2026: "easier to manage, in Thai") ---------- client PCs' status reports (Client-OslinkRep... |
+| 19 | [`Get-ReportFiles`](../Scripts/Console-Server.ps1#L287) | 287-287 | - |  |
+| 20 | [`Read-ReportHead`](../Scripts/Console-Server.ps1#L288) | 288-293 | `f` |  |
+| 21 | [`Get-ConsoleClients`](../Scripts/Console-Server.ps1#L294) | 294-328 | - |  |
+| 22 | [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L329) | 329-335 | `ip`, `kind` |  |
+| 23 | [`Get-ConsoleOverview`](../Scripts/Console-Server.ps1#L336) | 336-362 | - |  |
+| 24 | [`Get-SettingsView`](../Scripts/Console-Server.ps1#L364) | 364-376 | - | settings.txt for the console: every Key=Value with the comment lines just above it as its help |
+| 25 | [`Set-ConsoleSetting`](../Scripts/Console-Server.ps1#L377) | 377-382 | `key`, `value` |  |
+| 26 | [`Get-ShopView`](../Scripts/Console-Server.ps1#L386) | 386-391 | - |  |
+| 27 | [`Set-JsonScalar`](../Scripts/Console-Server.ps1#L392) | 392-396 | `text`, `key`, `json` |  |
+| 28 | [`Set-ShopConfig`](../Scripts/Console-Server.ps1#L397) | 397-410 | `b` |  |
+| 29 | [`Test-ShopApi`](../Scripts/Console-Server.ps1#L411) | 411-419 | `b` |  |
 
 <a id="system-scripts-hub-server-ps1"></a>
 ### System/Scripts/Hub-Server.ps1
@@ -1248,7 +1334,7 @@
 <a id="system-scripts-common-ps1"></a>
 ### System/Scripts/Common.ps1
 
-417 บรรทัด · 35 ฟังก์ชัน · [เปิดไฟล์](../Scripts/Common.ps1)
+419 บรรทัด · 35 ฟังก์ชัน · [เปิดไฟล์](../Scripts/Common.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
@@ -1276,17 +1362,17 @@
 | 22 | [`Test-CfxGameDir`](../Scripts/Common.ps1#L240) | 240-244 | `g`, `dir` | a game folder FiveM / RedM can use: on a drive the clients see, with the game exe (and for FiveM not the Enhanced one) |
 | 23 | [`Find-CfxGameDir`](../Scripts/Common.ps1#L246) | 246-259 | `g` | where the game is: Steam libraries (appmanifest), then Rockstar's registry keys, then GAME\Rockstar / GAME\Epic |
 | 24 | [`Get-RealCasePath`](../Scripts/Common.ps1#L261) | 261-270 | `p` | the same path with the folders' real upper / lower case (Steam's libraryfolders.vdf keeps library paths in lower case) |
-| 25 | [`Get-CfxApps`](../Scripts/Common.ps1#L272) | 272-289 | - | FiveM / RedM on the game disk: where the menu starts them (Menu\data\games.json), and the game folders (not Steam) |
-| 26 | [`Read-CfxIni`](../Scripts/Common.ps1#L291) | 291-296 | `Ini` | CitizenFX.ini lines (Windows INI: ANSI, or UTF-16 with a BOM) |
-| 27 | [`Get-CfxIVPath`](../Scripts/Common.ps1#L297) | 297-301 | `Ini` |  |
-| 28 | [`Set-CfxIVPath`](../Scripts/Common.ps1#L303) | 303-315 | `Ini`, `Path` | sets [Game] IVPath= and keeps every other line of the file |
-| 29 | [`Get-CfxStatus`](../Scripts/Common.ps1#L317) | 317-323 | - | per FiveM / RedM: the game folder found, what CitizenFX.ini says, and whether that is usable |
-| 30 | [`Get-GameFolderStamp`](../Scripts/Common.ps1#L327) | 327-345 | - | what the watcher compares to notice a new / removed game without a launcher telling it: the game folders (GAME\&lt;kind&gt;\&lt;game&gt;, X:\Games\&lt;kind&g... |
-| 31 | [`Get-MenuInfo`](../Scripts/Common.ps1#L349) | 349-358 | - | ---------- game menu ---------- the menu program is Menu\app\&lt;brandName&gt;.exe (Menu\config.json brandName), or the older Menu\app\0JAYSHOP.exe |
-| 32 | [`Show-Live`](../Scripts/Common.ps1#L363) | 363-373 | `text` | ---------- console helpers ---------- Live status line, redrawn in place (and in the window title) so a long install visibly moves; '' clears it. Never logge... |
-| 33 | [`Format-Sec`](../Scripts/Common.ps1#L374) | 374-374 | `s` |  |
-| 34 | [`Invoke-Installer`](../Scripts/Common.ps1#L378) | 378-401 | `Exe`, `ArgList`, `Label`, `TimeoutSec` | Run an installer hidden and wait at most $TimeoutSec, with a live line while it runs; on timeout kill the whole process tree (a leftover child keeps Windows ... |
-| 35 | [`Get-RiotBusy`](../Scripts/Common.ps1#L406) | 406-417 | - | Riot products still downloading/patching on this PC: &lt;name&gt;.manifest is written when a patch starts, &lt;name&gt;.ok when it is done. A manifest older ... |
+| 25 | [`Get-CfxApps`](../Scripts/Common.ps1#L272) | 272-291 | - | FiveM / RedM on the game disk: where the menu starts them (Menu\data\games.json), and the game folders (not Steam) |
+| 26 | [`Read-CfxIni`](../Scripts/Common.ps1#L293) | 293-298 | `Ini` | CitizenFX.ini lines (Windows INI: ANSI, or UTF-16 with a BOM) |
+| 27 | [`Get-CfxIVPath`](../Scripts/Common.ps1#L299) | 299-303 | `Ini` |  |
+| 28 | [`Set-CfxIVPath`](../Scripts/Common.ps1#L305) | 305-317 | `Ini`, `Path` | sets [Game] IVPath= and keeps every other line of the file |
+| 29 | [`Get-CfxStatus`](../Scripts/Common.ps1#L319) | 319-325 | - | per FiveM / RedM: the game folder found, what CitizenFX.ini says, and whether that is usable |
+| 30 | [`Get-GameFolderStamp`](../Scripts/Common.ps1#L329) | 329-347 | - | what the watcher compares to notice a new / removed game without a launcher telling it: the game folders (GAME\&lt;kind&gt;\&lt;game&gt;, X:\Games\&lt;kind&g... |
+| 31 | [`Get-MenuInfo`](../Scripts/Common.ps1#L351) | 351-360 | - | ---------- game menu ---------- the menu program is Menu\app\&lt;brandName&gt;.exe (Menu\config.json brandName), or the older Menu\app\0JAYSHOP.exe |
+| 32 | [`Show-Live`](../Scripts/Common.ps1#L365) | 365-375 | `text` | ---------- console helpers ---------- Live status line, redrawn in place (and in the window title) so a long install visibly moves; '' clears it. Never logge... |
+| 33 | [`Format-Sec`](../Scripts/Common.ps1#L376) | 376-376 | `s` |  |
+| 34 | [`Invoke-Installer`](../Scripts/Common.ps1#L380) | 380-403 | `Exe`, `ArgList`, `Label`, `TimeoutSec` | Run an installer hidden and wait at most $TimeoutSec, with a live line while it runs; on timeout kill the whole process tree (a leftover child keeps Windows ... |
+| 35 | [`Get-RiotBusy`](../Scripts/Common.ps1#L408) | 408-419 | - | Riot products still downloading/patching on this PC: &lt;name&gt;.manifest is written when a patch starts, &lt;name&gt;.ok when it is done. A manifest older ... |
 
 <a id="system-scripts-http-lib-ps1"></a>
 ### System/Scripts/Http-Lib.ps1
@@ -1309,15 +1395,15 @@
 <a id="system-scripts-osync-ps1"></a>
 ### System/Scripts/OSYNC.ps1
 
-189 บรรทัด · 5 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Action`, `Arg` · [เปิดไฟล์](../Scripts/OSYNC.ps1)
+191 บรรทัด · 5 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Action`, `Arg` · [เปิดไฟล์](../Scripts/OSYNC.ps1)
 
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
 | 1 | [`Pause-End`](../Scripts/OSYNC.ps1#L24) | 24-24 | - |  |
 | 2 | [`Ask`](../Scripts/OSYNC.ps1#L25) | 25-25 | `q` |  |
 | 3 | [`Choose-Launcher`](../Scripts/OSYNC.ps1#L26) | 26-32 | - |  |
-| 4 | [`Invoke-Action`](../Scripts/OSYNC.ps1#L34) | 34-115 | `a`, `x` |  |
-| 5 | [`Show-Tools`](../Scripts/OSYNC.ps1#L117) | 117-152 | - |  |
+| 4 | [`Invoke-Action`](../Scripts/OSYNC.ps1#L34) | 34-116 | `a`, `x` |  |
+| 5 | [`Show-Tools`](../Scripts/OSYNC.ps1#L118) | 118-154 | - |  |
 
 <a id="system-scripts-setup-install-ps1"></a>
 ### System/Scripts/Setup-Install.ps1
@@ -1350,6 +1436,20 @@
 | 1 | [`Out`](../Scripts/Setup-Plan.ps1#L15) | 15-15 | `t`, `c` |  |
 | 2 | [`GB`](../Scripts/Setup-Plan.ps1#L16) | 16-16 | `b` |  |
 | 3 | [`Test-OsyncInstalled`](../Scripts/Setup-Plan.ps1#L57) | 57-57 | `dir` | ---------- OSYNC already here? (installed = has Launchers\ or System\Data\; a download of the project has neither) ---------- |
+
+<a id="system-scripts-sunshinelog-lib-ps1"></a>
+### System/Scripts/SunshineLog-Lib.ps1
+
+81 บรรทัด · 6 ฟังก์ชัน · [เปิดไฟล์](../Scripts/SunshineLog-Lib.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Get-SunshineReportDir`](../Scripts/SunshineLog-Lib.ps1#L8) | 8-8 | - | env: tests |
+| 2 | [`ConvertFrom-SunFacts`](../Scripts/SunshineLog-Lib.ps1#L10) | 10-14 | `s` | "key=value \| key=value" -&gt; ordered table (a value never holds " \| ": the client writes "/" instead) |
+| 3 | [`Read-SunshineReport`](../Scripts/SunshineLog-Lib.ps1#L19) | 19-42 | `file` |  |
+| 4 | [`Get-SunshineReports`](../Scripts/SunshineLog-Lib.ps1#L44) | 44-49 | `Hours`, `Pc` | every report of the last $Hours, newest first (optionally one PC: name like KORI12 or its IP) |
+| 5 | [`Get-SunshineStreams`](../Scripts/SunshineLog-Lib.ps1#L52) | 52-62 | `reports` | the streams of these reports, once each (a stream is in its session report, its end report and the next boot's): the newest report's copy wins (the end repor... |
+| 6 | [`Get-SunshinePcSummary`](../Scripts/SunshineLog-Lib.ps1#L64) | 64-81 | `Hours` | one row per PC for the console / the summary: its last stream, how many with errors, device problems, which Sunshine |
 
 <a id="system-scripts-tool-check-ps1"></a>
 ### System/Scripts/Tool-Check.ps1
@@ -1412,6 +1512,16 @@
 | # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
 |---|---|---|---|---|
 | 1 | [`A`](../Scripts/Tool-RiotDiag.ps1#L7) | 7-7 | `s` |  |
+
+<a id="system-scripts-tool-sunshinelogs-ps1"></a>
+### System/Scripts/Tool-SunshineLogs.ps1
+
+64 บรรทัด · 2 ฟังก์ชัน · พารามิเตอร์ของสคริปต์: `Pc`, `Hours`, `Open` · [เปิดไฟล์](../Scripts/Tool-SunshineLogs.ps1)
+
+| # | ฟังก์ชัน | บรรทัด | พารามิเตอร์ | หมายเหตุในโค้ด |
+|---|---|---|---|---|
+| 1 | [`Say`](../Scripts/Tool-SunshineLogs.ps1#L12) | 12-12 | `t`, `c` |  |
+| 2 | [`Cut`](../Scripts/Tool-SunshineLogs.ps1#L13) | 13-13 | `s`, `n` |  |
 
 <a id="system-scripts-tool-sunshineprofiles-ps1"></a>
 ### System/Scripts/Tool-SunshineProfiles.ps1

@@ -27,18 +27,23 @@ foreach ($y in Get-ChildItem $src -Recurse -Filter '*.live.product_settings.yaml
 if ($bad) { throw ("Install path not on a shared game disk ($SharedDrives):`n" + ($bad -join "`n")) }
 
 # Update = a downloaded Riot Client self-update; clients must not get it (each would install it on every boot)
-& robocopy.exe $src $dst /MIR /XD Update /XF *.lockfile lockfile /R:1 /W:1 /NP /NFL /NDL /NJH | Select-Object -Last 4
+# 21 Nov 2026: *.product_settings.yaml are not copied by robocopy any more (it saw them different every hour - they are
+# changed below - and rewrote them; a client booting at that moment can read half a file). They are written below, and only
+# when the text the clients need is different from what is there.
+& robocopy.exe $src $dst /MIR /XD Update /XF *.lockfile lockfile *.product_settings.yaml /R:1 /W:1 /NP /NFL /NDL /NJH | Select-Object -Last 4
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 
 # only the master patches Riot games; clients run them from the shared disk, so auto-update stays off there
-foreach ($y in Get-ChildItem $dst -Recurse -Filter '*.product_settings.yaml') {
-    $t = [IO.File]::ReadAllText($y.FullName)
-    if ($t -match 'auto_patching_enabled_by_player:\s*true') {
-        $time = $y.LastWriteTimeUtc
-        [IO.File]::WriteAllText($y.FullName, ($t -replace 'auto_patching_enabled_by_player:\s*true', 'auto_patching_enabled_by_player: false'), (New-Object Text.UTF8Encoding $false))
-        $y.LastWriteTimeUtc = $time    # keep the master's time so clients copy it like the other files
-    }
+foreach ($sy in Get-ChildItem $src -Recurse -Filter '*.product_settings.yaml') {
+    $want = ([IO.File]::ReadAllText($sy.FullName)) -replace 'auto_patching_enabled_by_player:\s*true', 'auto_patching_enabled_by_player: false'
+    $dy = Join-Path $dst $sy.FullName.Substring($src.TrimEnd('\').Length + 1)
+    if ((Test-Path -LiteralPath $dy) -and [IO.File]::ReadAllText($dy) -ceq $want) { continue }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dy) | Out-Null
+    $tmpy = "$dy.new"; [IO.File]::WriteAllText($tmpy, $want, (New-Object Text.UTF8Encoding $false))
+    if (Test-Path -LiteralPath $dy) { [IO.File]::Replace($tmpy, $dy, [NullString]::Value) } else { Move-Item -LiteralPath $tmpy -Destination $dy }
+    (Get-Item -LiteralPath $dy).LastWriteTimeUtc = $sy.LastWriteTimeUtc    # the master's time, like the other files
 }
+foreach ($dy in Get-ChildItem $dst -Recurse -Filter '*.product_settings.yaml') { if (-not (Test-Path -LiteralPath (Join-Path $src $dy.FullName.Substring($dst.TrimEnd('\').Length + 1)))) { Remove-Item -LiteralPath $dy.FullName -Force } }   # gone on the master
 Write-Output "snapshot updated: $dst"
 
 # reference list of the Riot Client files, used by Tool-RiotDiag.ps1 on clients

@@ -92,6 +92,7 @@ function Invoke-Action([string]$a, [string]$x) {
         'boot-off' { & schtasks.exe /Delete /TN OSYNC-Client-Boot /F; Write-Host 'New games are no longer set up at boot. Back on: OSYNC.bat client' }
         'riot-diag' { [void](Run-Ps 'Tool-RiotDiag.ps1') }
         'link-scan' { [void](Run-Ps 'Tool-LinkScan.ps1') }
+        'sunshine-logs' { [void](Run-Ps 'Tool-SunshineLogs.ps1') }
         'migrate'  { [void](Run-Ps 'Tool-Migrate.ps1') }
         'pack'     { [void](Run-Ps 'Tool-Pack.ps1') }
         'plan'     { [void](Run-Ps 'Setup-Plan.ps1' @('-OutFile', (Join-Path $DataDir 'setup-plan.txt'))) }
@@ -129,6 +130,7 @@ function Show-Tools {
         '11' = @('firewall:master', 'Firewall ON + allow remote from the master'); '12' = @('firewall:lan', 'Firewall: allow remote from the whole LAN')
         '13' = @('firewall:off', 'Firewall: remove the allow rule'); '14' = @('boot-off', 'Stop setting up new games at boot')
         '15' = @('riot-diag', 'Riot shows REPAIR: make a report'); '16' = @('link-scan', 'Broken folder links: make a report')
+        '26' = @('sunshine-logs', 'Sunshine: what customers'' streams reached (screens, errors, drivers) - from the clients'' reports')
         '20' = @('branch', 'Branch runner: install / move / re-install (install line from admin page > Branches)')
         '21' = @('branch-status', 'Branch runner: state (web link + OSYNC)'); '22' = @('branch-off', 'Branch runner: remove')
     }
@@ -142,7 +144,7 @@ function Show-Tools {
     Write-Host '  Client (super workstation mode, then save the image)' -ForegroundColor DarkGray
     foreach ($k in '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14') { Write-Host ('  {0,3}  {1}' -f $k, $items[$k][1]) }
     Write-Host '  Problems' -ForegroundColor DarkGray
-    foreach ($k in '15', '16') { Write-Host ('  {0,3}  {1}' -f $k, $items[$k][1]) }
+    foreach ($k in '15', '16', '26') { Write-Host ('  {0,3}  {1}' -f $k, $items[$k][1]) }
     if ($items.Contains('17')) { Write-Host ('  {0,3}  {1}' -f '17', $items['17'][1]) -ForegroundColor Yellow }
     Write-Host '    0  Back'
     $c = Read-Host ' Choose'

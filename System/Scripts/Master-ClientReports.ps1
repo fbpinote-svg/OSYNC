@@ -2,7 +2,9 @@
 # and their results, OSLink, Sunshine, Steam, FiveM, Riot ...), for the admin console's "client PCs" page (18 Nov 2026; before
 # that a temporary listener did this). HTTP POST /oslink-report on the LAN, port Settings ClientReportPort (4670), 2 MB max.
 # Reports: C:\ProgramData\OSYNC\ClientReports\<ip>-<yyyyMMdd-HHmmss>.txt - the newest 40 per PC are kept.
-# -Install / -Uninstall (administrator): task OSYNC-ClientReports (at startup, SYSTEM) + firewall rule (LAN). -Status.
+# 21 Nov 2026: POST /sunshine-report (Client-SunshineLog.ps1) -> ClientReports\Sunshine\<ip>-<time>.txt, newest 30 per PC, 14 days.
+# -Install / -Uninstall (administrator): task OSYNC-ClientReports (at startup, SYSTEM) + firewall rule (LAN). -Install again =
+# restart it with this script. -Status.
 # 19 Nov 2026: also the client menu's Steam game requests (SteamQueue-Lib.ps1 + Master-SteamQueue.ps1): POST /steam/request,
 # GET /steam/job, POST /steam/cancel - JSON, per client IP.
 # Tests: -Port <n> -Dir <folder> -AllowLoopback -MaxRequests <n>
@@ -31,6 +33,8 @@ if ($Install -or $Uninstall) {
     Write-Host 'removed task + firewall rule (reports kept)'; exit 0
   }
   New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+  # 21 Nov 2026: -Install again = restart with the new script (the running one would keep the port: the task ignores a 2nd start)
+  if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
   Get-NetFirewallRule -DisplayName $RuleName -ErrorAction SilentlyContinue | Remove-NetFirewallRule
   New-NetFirewallRule -DisplayName $RuleName -Direction Inbound -Protocol TCP -LocalPort $Port -RemoteAddress LocalSubnet -Action Allow -Profile Any | Out-Null
   $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -99,6 +103,15 @@ while ($true) {
       $ipS = "$ip"
       [IO.File]::WriteAllText((Join-Path $Dir ("{0}-{1}.txt" -f $ipS, (Get-Date -Format 'yyyyMMdd-HHmmss'))), $body, (New-Object Text.UTF8Encoding($false)))
       @(Get-ChildItem -LiteralPath $Dir -Filter "$ipS-*.txt" -File | Sort-Object Name -Descending | Select-Object -Skip 40) | ForEach-Object { [IO.File]::Delete($_.FullName) }
+    }
+    # 21 Nov 2026: Client-SunshineLog.ps1's reports (streams, displays, errors, drivers - up to 40 a boot) go to their own folder
+    # ClientReports\Sunshine, so they never push a PC's boot reports out of its newest 40: newest 30 per PC, none older than 14 days
+    elseif ($headEnd -ge 0 -and $path -eq '/sunshine-report' -and $len -gt 0 -and $len -le 2MB) {
+      $body = [Text.Encoding]::UTF8.GetString($all, $headEnd + 4, [Math]::Max(0, [Math]::Min($len, $all.Length - $headEnd - 4)))
+      $ipS = "$ip"; $sd = Join-Path $Dir 'Sunshine'; New-Item -ItemType Directory -Force -Path $sd | Out-Null
+      [IO.File]::WriteAllText((Join-Path $sd ("{0}-{1}.txt" -f $ipS, (Get-Date -Format 'yyyyMMdd-HHmmss'))), $body, (New-Object Text.UTF8Encoding($false)))
+      @(Get-ChildItem -LiteralPath $sd -Filter "$ipS-*.txt" -File | Sort-Object Name -Descending | Select-Object -Skip 30) | ForEach-Object { [IO.File]::Delete($_.FullName) }
+      @(Get-ChildItem -LiteralPath $sd -Filter '*.txt' -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) }) | ForEach-Object { [IO.File]::Delete($_.FullName) }
     }
     if ($route -notlike '/steam/*') {
       $ok = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Length: 2`r`nConnection: close`r`n`r`nOK")

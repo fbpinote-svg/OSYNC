@@ -21,6 +21,7 @@ param([int]$Port = 0, [switch]$Register, [switch]$Unregister, [switch]$AllowStop
 . (Join-Path $PSScriptRoot 'Common.ps1')
 . (Join-Path $PSScriptRoot 'Http-Lib.ps1')
 . (Join-Path $PSScriptRoot 'Online-Library.ps1')
+. (Join-Path $PSScriptRoot 'SunshineLog-Lib.ps1')   # 21 Nov 2026: the clients' Sunshine reports (client PCs page)
 if (-not $Port) { $Port = [int](Get-Setting 'ConsolePort' '4666') }
 $TaskName = 'OSYNC-Console'
 $WebDir = Join-Path $SystemDir 'Console'
@@ -292,6 +293,9 @@ function Read-ReportHead([string]$f) {
 }
 function Get-ConsoleClients {
   $list = @()
+  # 21 Nov 2026: per PC the last customer stream from its Sunshine reports (Client-SunshineLog.ps1): screen used, what the
+  # customer asked for, errors - shown in the Sunshine column; the report itself via /api/client?ip=..&kind=sunshine
+  $sunMap = @{}; try { foreach ($s in @(Get-SunshinePcSummary 48)) { $sunMap[$s.ip] = $s } } catch { }
   foreach ($g in (Get-ReportFiles | Group-Object { ($_.Name -split '-')[0] })) {
     $files = @($g.Group | Sort-Object LastWriteTime -Descending)
     $latest = $files[0]; $head = Read-ReportHead $latest.FullName
@@ -310,14 +314,22 @@ function Get-ConsoleClients {
     }
     $sh = Select-String -LiteralPath $latest.FullName -Pattern '(handed over|offer of|stale|FiveM is already running|start: cache)' -Encoding UTF8 | Select-Object -Last 1
     if ($sh) { $share = $sh.Line.Trim() }
+    $sl = $sunMap[$g.Name]; $sunLog = $null
+    if ($sl) {
+      $ls = $sl.lastStream
+      $sunLog = [ordered]@{ at = $sl.reportAt.ToString('yyyy-MM-dd HH:mm'); streams = $sl.streams; displays = $sl.displays; running = ($sl.sunshine -match 'running True')
+        last = $(if ($ls) { [ordered]@{ start = $ls.start; app = $ls.app; display = $ls.display; client = $ls.client; errors = $ls.errors } } else { $null })
+        errStreams = $sl.streamsWithErrors; resNotSet = [int]$sl.streamsResNotSet; lastError = $sl.lastStreamError; outsideError = $sl.outsideError; devProblems = $sl.problems.Count }
+    }
     $list += [ordered]@{ ip = $g.Name; pc = $head.pc; lastSeen = $latest.LastWriteTime.ToString('yyyy-MM-dd HH:mm'); minutesAgo = [int]((Get-Date) - $latest.LastWriteTime).TotalMinutes
-      boot = $head.boot; phase = $head.phase; reports = $files.Count; steps = $steps; fails = $fails; resultAt = $(if ($res) { $res.LastWriteTime.ToString('HH:mm') } else { '' }); sunshine = $sun; fivemShare = $share }
+      boot = $head.boot; phase = $head.phase; reports = $files.Count; steps = $steps; fails = $fails; resultAt = $(if ($res) { $res.LastWriteTime.ToString('HH:mm') } else { '' }); sunshine = $sun; fivemShare = $share; sunLog = $sunLog }
   }
   , @($list | Sort-Object { $_.pc })
 }
-function Get-ConsoleClientReport([string]$ip) {
+function Get-ConsoleClientReport([string]$ip, [string]$kind = '') {
   if ($ip -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'bad ip' }
-  $f = Get-ReportFiles | Where-Object { $_.Name -like "$ip-*" } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  $files = if ($kind -eq 'sunshine') { $d = Get-SunshineReportDir; if (Test-Path -LiteralPath $d) { @(Get-ChildItem -LiteralPath $d -Filter "$ip-*.txt" -File) } else { @() } } else { Get-ReportFiles }
+  $f = $files | Where-Object { $_.Name -like "$ip-*" } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $f) { throw 'no report' }
   [ordered]@{ ok = $true; file = $f.Name; at = $f.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss'); text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8) }
 }
@@ -461,7 +473,7 @@ $handler = {
       '^/api/online/jobs$' { return (New-JsonResponse @{ ok = $true; jobs = @(Get-PullJobs) }) }
       '^/api/overview$' { return (New-JsonResponse (Get-ConsoleOverview)) }
       '^/api/clients$' { return (New-JsonResponse @{ ok = $true; clients = (Get-ConsoleClients) }) }
-      '^/api/client$' { return (New-JsonResponse (Get-ConsoleClientReport "$($req.Query['ip'])")) }
+      '^/api/client$' { return (New-JsonResponse (Get-ConsoleClientReport "$($req.Query['ip'])" "$($req.Query['kind'])")) }
       '^/api/settings$' { return (New-JsonResponse @{ ok = $true; settings = (Get-SettingsView) }) }
       '^/api/setting$' {
         if ($req.Method -ne 'POST') { return (New-ErrorResponse 405 'POST') }

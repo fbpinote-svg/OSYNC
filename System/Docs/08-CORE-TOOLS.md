@@ -20,6 +20,7 @@
 - [10. `Tool-Folder-Icons.ps1` — ไอคอนโฟลเดอร์](#10-tool-folder-iconsps1--ไอคอนโฟลเดอร์)
 - [11. `Tool-RiotDiag.ps1` — รายงาน Riot REPAIR](#11-tool-riotdiagps1--รายงาน-riot-repair)
 - [12. `Tool-LinkScan.ps1` — หาลิงก์โฟลเดอร์ที่เสีย](#12-tool-linkscanps1--หาลิงก์โฟลเดอร์ที่เสีย)
+- [12b. `Tool-SunshineLogs.ps1` — สรุปการสตรีมของลูกค้า (Sunshine)](#12b-tool-sunshinelogsps1--สรุปการสตรีมของลูกค้า-sunshine)
 - [13. `Clear-Logins.bat` — ล้างล็อกอินเกม](#13-clear-loginsbat--ล้างล็อกอินเกม)
 - [14. `Branch-Runner.ps1` — ตัวเชื่อมสาขา (ร้านนี้ไม่ใช้)](#14-branch-runnerps1--ตัวเชื่อมสาขา-ร้านนี้ไม่ใช้)
 - [ปัญหาที่เคยเจอ / ข้อควรรู้](#ปัญหาที่เคยเจอ--ข้อควรรู้)
@@ -92,7 +93,7 @@ flowchart LR
 1. dot-source `Common.ps1` → ถ้าโฟลเดอร์นี้ไม่มีทั้ง `Launchers\` และ `System\Data\` (= โฟลเดอร์ที่แตกจาก zip ของโปรเจกต์ ยังไม่ได้ติดตั้ง) และไม่ใช่โครงเดิมก่อนขั้น B: ขึ้น `This folder is a download of OSYNC, not an installed OSYNC - nothing was done.` บอกให้ใช้ `EASY-INSTALL.bat` แล้ว exit 1 ([บรรทัด 8-16](../Scripts/OSYNC.ps1#L8), เพิ่ม 20 พ.ย. 2026: `settings.txt` ในโฟลเดอร์นั้นยังเป็นชื่อเครื่องแม่ของร้านต้นทาง ถ้าไม่กัน เครื่องแม่ของร้านใหม่จะถูกนับเป็นเครื่องลูกและดับเบิลคลิกเดียวจะติดตั้งของเครื่องลูกลงไป) → `$isMaster = Test-IsMaster`
 2. ตั้งรายการงานที่ต้อง admin ([บรรทัด 18](../Scripts/OSYNC.ps1#L18)): `setup client move steam-library organize steam-firstrun ea-install ea-uninstall ea-anticheat eac newthings riot-startup-on riot-startup-off firewall boot-off migrate branch branch-off`
 3. `$preB = Test-PreMigration` และรายการงานที่กันก่อนขั้น B: `master update watch-on setup client move steam-library`
-4. ไม่มีชื่องาน และไม่ใช่เครื่องแม่ → งาน = `client` ([บรรทัด 155](../Scripts/OSYNC.ps1#L155))
+4. ไม่มีชื่องาน และไม่ใช่เครื่องแม่ → งาน = `client` ([บรรทัด 157](../Scripts/OSYNC.ps1#L157))
 5. มีชื่องาน → `Invoke-Action` → `Pause-End` → ออก
 6. ไม่มี → วนแสดงเมนูหลัก (1-7, 0) จนกด 0
 
@@ -104,7 +105,7 @@ flowchart LR
 | [`Ask`](../Scripts/OSYNC.ps1#L25) | 25 | ถาม `[Y/N]` คืน `$true` เมื่อตอบขึ้นต้นด้วย Y |
 | [`Choose-Launcher`](../Scripts/OSYNC.ps1#L26) | 26 | แสดง `Title` ของ `$LauncherTable` เป็นเลข คืน `Key` ที่เลือก หรือ '' |
 | [`Invoke-Action`](../Scripts/OSYNC.ps1#L34) | 34 | ตัวแจกงาน: กันงานก่อนขั้น B → ถ้าต้อง admin แต่ยังไม่ใช่ เปิด `powershell.exe -Verb RunAs` ด้วยงานเดิมแล้วจบ → `switch` รันสคริปต์ของงาน (งานที่ย้ายของ = DryRun ก่อนแล้วถาม) |
-| [`Show-Tools`](../Scripts/OSYNC.ps1#L117) | 117 | เมนู 7 Tools: ตาราง `[ordered]` เลข → `งาน[:ค่า]` แสดงเป็นกลุ่ม · เลข 17 ใส่เฉพาะเมื่อมี `GAMELUNCHER` · แยก `งาน:ค่า` แล้วส่ง `Invoke-Action` |
+| [`Show-Tools`](../Scripts/OSYNC.ps1#L118) | 118 | เมนู 7 Tools: ตาราง `[ordered]` เลข → `งาน[:ค่า]` แสดงเป็นกลุ่ม · เลข 17 ใส่เฉพาะเมื่อมี `GAMELUNCHER` · แยก `งาน:ค่า` แล้วส่ง `Invoke-Action` |
 
 ### `Invoke-Action` — จุดที่ควรรู้
 
@@ -653,6 +654,38 @@ flowchart TD
 **ฟังก์ชัน:** ไม่มี
 
 **ค่าในร้านนี้ตอนนี้:** ไม่มีค่า Settings เฉพาะ
+
+---
+
+## 12b. `Tool-SunshineLogs.ps1` — สรุปการสตรีมของลูกค้า (Sunshine)
+
+ไฟล์: [`System/Scripts/Tool-SunshineLogs.ps1`](../Scripts/Tool-SunshineLogs.ps1) · ตัวอ่านรายงาน: [`SunshineLog-Lib.ps1`](../Scripts/SunshineLog-Lib.ps1)
+
+**หน้าที่:** (เจ้าของร้าน 21 พ.ย. 2026: "ลูกค้าสตรีมเข้ามาแล้วเข้าจอไหนได้บ้าง เกิด error ไหม จับข้อมูลให้ครบ ยังไม่ต้องแก้") อ่านรายงานที่เครื่องลูกส่งมา ([`Client-SunshineLog.ps1`](04-CLIENT-BOOT.md#s25)) แล้วสรุปทีละเครื่อง · **อ่านอย่างเดียว**
+**เรียกจาก / ทำงานเมื่อไหร่:** `OSYNC.bat` 7 → 26 (`sunshine-logs`) บนเครื่องแม่ · ข้อมูลชุดเดียวกันขึ้นในคอนโซลหน้า "เครื่องลูก" ช่อง Sunshine ([07](07-CONSOLE-ONLINE-FUNCTIONS.md))
+**พารามิเตอร์:** `-Pc KORIxx` (หรือ IP) = รายละเอียดเครื่องเดียว · `-Hours 24` = ย้อนหลังกี่ชั่วโมง · `-Open` = เปิดรายงานล่าสุดของเครื่องนั้นใน Notepad
+**อ่านค่า:** `C:\ProgramData\OSYNC\ClientReports\Sunshine\<ip>-<เวลา>.txt` (ทดสอบ: `$env:OSYNC_SUNSHINE_REPORTS`)
+**เขียน / เปลี่ยน:** `C:\ProgramData\OSYNC\ClientReports\Sunshine-summary.txt` (สรุปทุกเครื่อง)
+**Log:** แสดงบนจอ (บรรทัดที่มีปัญหาเป็นสีเหลือง)
+
+**ขั้นตอนการทำงาน:**
+1. ยังไม่มีโฟลเดอร์รายงาน → บอกวิธีเปิด (`ClientSunshineLog=on`, `Master-ClientReports.ps1 -Install` แบบ admin เพื่อเริ่ม listener ใหม่) แล้วจบ
+2. ไม่มี `-Pc`: ตารางทุกเครื่อง = เวลารายงานล่าสุด, จำนวนการสตรีม, จอที่สตรีมเข้าไปได้ (ไม่ซ้ำ), ความละเอียดที่ลูกค้าขอครั้งล่าสุด, ปัญหา (สตรีมที่มี error + error ล่าสุด, error ตอนไม่มีสตรีม, อุปกรณ์ที่มี problem code, Sunshine ไม่ทำงาน)
+3. `-Pc`: Sunshine ตัวไหน, จอ / การ์ดจอ, ทุกการสตรีม (เวลาเริ่ม-จบ, แอป, ลูกค้าขอ, จอที่ใช้, desktop, capture, GPU, encoder, VDD, error), error นอกการสตรีม, บรรทัด error (ไม่ซ้ำ), อุปกรณ์ที่มี problem code
+
+**ฟังก์ชัน (`Tool-SunshineLogs.ps1`):** `Say` (พิมพ์ + เก็บไว้เขียนไฟล์สรุป), `Cut` (ตัดข้อความยาว)
+
+**ฟังก์ชัน (`SunshineLog-Lib.ps1`, ใช้ร่วมกับคอนโซล):**
+| ฟังก์ชัน | บรรทัด | ทำอะไร |
+|---|---|---|
+| [`Get-SunshineReportDir`](../Scripts/SunshineLog-Lib.ps1#L4) | 4 | โฟลเดอร์รายงาน (หรือ `$env:OSYNC_SUNSHINE_REPORTS` ตอนทดสอบ) |
+| [`ConvertFrom-SunFacts`](../Scripts/SunshineLog-Lib.ps1#L6) | 6 | `key=value \| ...` → ตาราง |
+| [`Read-SunshineReport`](../Scripts/SunshineLog-Lib.ps1#L15) | 15 | อ่านรายงานถึงส่วน log ยาวแล้วหยุด เก็บผลไว้ (รายงานไม่เปลี่ยนหลังเขียน) |
+| [`Get-SunshineReports`](../Scripts/SunshineLog-Lib.ps1#L38) | 38 | รายงานใน n ชั่วโมง ใหม่สุดก่อน (เลือกเครื่องได้) |
+| [`Get-SunshineStreams`](../Scripts/SunshineLog-Lib.ps1#L46) | 46 | การสตรีมไม่ซ้ำ (หนึ่งสตรีมอยู่ได้หลายรายงาน ใช้ฉบับใหม่สุด) |
+| [`Get-SunshinePcSummary`](../Scripts/SunshineLog-Lib.ps1#L58) | 58 | หนึ่งแถวต่อเครื่อง |
+
+**ค่าในร้านนี้ตอนนี้:** `ClientSunshineLog=on` · ทดสอบ 21 พ.ย. 2026 ด้วยรายงานจำลองของ KORI12 (2 การสตรีม, error จาก VDD) ทั้งตาราง, `-Pc` และคอนโซล · listener ของเครื่องแม่ยังต้องเริ่มใหม่ก่อนจะมีรายงานจริง
 
 ---
 

@@ -42,6 +42,9 @@ function Get-MediaDevice([string]$Pattern) {
   # master 2026-11-17), so -Class MEDIA missed it; speakers / mics (AudioEndpoint, "CABLE Input (VB-Audio ...)") count too
   @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { "$($_.FriendlyName)" -match $Pattern -or (@($_.HardwareID) -match $Pattern) })
 }
+# 21 Nov 2026: every caller wraps the result in @( ): with ONE device the function returns a single CIM object, whose .Count is
+# EMPTY in Windows PowerShell 5.1 - a working WO Mic (one MEDIA device, no endpoint yet) counted as missing and step 1f said
+# FAIL on 8-9 Windows 10 PCs (the report beside it showed ROOT\MEDIA\0001 WO Mic Device status OK)
 # 20 Nov 2026: only a device that WORKS counts - Windows can keep a root device with no driver (empty class and name, only the
 # HardwareID; the master has one for VB-CABLE since May), which looked "already on this PC" and was never repaired
 function Get-WorkingDevice([string]$Pattern) {
@@ -50,8 +53,8 @@ function Get-WorkingDevice([string]$Pattern) {
 # 20 Nov 2026 evening: at boot the image's own WO Mic device can need well over a minute to start. Wait for it: returns the
 # working device(s) and the seconds waited. Show-WoMicState prints every WO Mic device with its status and problem code.
 function Wait-WoMic([int]$Seconds) {
-  $w = 0; $d = Get-WorkingDevice '(?i)WOMic|WO Mic'
-  while (-not $d.Count -and $w -lt $Seconds) { Start-Sleep -Seconds 3; $w += 3; $d = Get-WorkingDevice '(?i)WOMic|WO Mic' }
+  $w = 0; $d = @(Get-WorkingDevice '(?i)WOMic|WO Mic')
+  while (-not $d.Count -and $w -lt $Seconds) { Start-Sleep -Seconds 3; $w += 3; $d = @(Get-WorkingDevice '(?i)WOMic|WO Mic' )}
   [pscustomobject]@{ Dev = $d; Waited = $w }
 }
 function Show-WoMicState {
@@ -239,9 +242,131 @@ function Show-Sound([string]$When) {
 }
 Show-Sound 'before'
 
+# ---------- speakers / mics of OUR devices in Windows' list (MMDevices) ----------
+# MMDevices registry: DeviceState 1 active, 2 disabled (switched off in the Sound panel), 4 not present, 8 unplugged
+function Get-OurEndpoints([string]$AdapterPattern) {
+  foreach ($flow in 'Render', 'Capture') {
+    foreach ($k in @(Get-ChildItem "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\$flow" -ErrorAction SilentlyContinue)) {
+      $p = Get-ItemProperty -LiteralPath (Join-Path $k.PSPath 'Properties') -ErrorAction SilentlyContinue
+      $adapter = "$($p.'{b3f8fa53-0004-438e-9003-51a46e139bfc},6')"
+      if ($adapter -notmatch $AdapterPattern) { continue }
+      $st = [int64]"0$((Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).DeviceState)" -band 0xF
+      [pscustomobject]@{ Flow = $flow; Name = "$($p.'{a45c254e-df1c-4efd-8020-67d146a850e0},2')"; Adapter = $adapter; State = $st
+        Id = '{0.0.' + $(if ($flow -eq 'Render') { '0' } else { '1' }) + '.00000000}.' + $k.PSChildName.ToLowerInvariant() }
+    }
+  }
+}
+function Format-EpState([int]$s) { switch ($s) { 1 { 'active' } 2 { 'DISABLED' } 4 { 'not present' } 8 { 'unplugged' } default { "state $s" } } }
+
+# 21 Nov 2026: VB-CABLE first, WO Mic after it. Sunshine's mic for remote players (0JayMic) writes into VB-CABLE, and the logs
+# of KORI10/19/21/22 showed it failing ("0JayMic adapter unavailable") for 1.5-3.5 min after boot while this step was still busy
+# with WO Mic (its setup and waits). WO Mic is the phone-mic button of our menu; Sunshine does not need it.
+# ---------- VB-CABLE ----------
+$vbPattern = '(?i)VBAudioVACWDM|VB-Audio Virtual Cable'
+$vbDev = @(Get-WorkingDevice $vbPattern)
+# VB-Audio's Windows 10+ driver package (signed by Microsoft) for the direct install; older Windows: the Windows 7 one
+$vbInf = Join-Path $VbDir $(if ($osBuild -ge 16299) { 'vbMmeCable64_win10.inf' } else { 'vbMmeCable64_win7.inf' })
+# root device(s) with VB-CABLE's HardwareID but no working driver (the setup / an old install left them)
+function Get-VbBroken { @(Get-MediaDevice '(?i)VBAudioVACWDM' | Where-Object { "$($_.InstanceId)" -like 'ROOT\*' -and -not ("$($_.Status)" -eq 'OK' -and "$($_.Class)" -eq 'MEDIA') }) }
+# Windows may switch the default to the new CABLE device a moment after it appears: watch ~20 s, put the old one back
+function Restore-AudioDefaults($before) {
+  for ($i = 0; $i -lt 10; $i++) {
+    Start-Sleep -Seconds 2
+    if (-not $before) { return }
+    foreach ($f in 0, 1) {
+      $old = $before["$f/0"]
+      if (-not $old -or (Get-EndpointName $old) -match '(?i)CABLE') { continue }
+      $now = @(0, 1, 2 | ForEach-Object { [OsyncAudio.Defaults]::Get($f, $_) })
+      if (@($now | Where-Object { $_ -and $_ -ne $old -and (Get-EndpointName $_) -match '(?i)CABLE' }).Count) {
+        $hr = [OsyncAudio.Defaults]::Set($old)
+        Write-Host ("  default {0} had become a CABLE device - put back to {1} (0x{2:X8})" -f $(if ($f) { 'mic' } else { 'speaker' }), (Get-EndpointName $old), $hr)
+      }
+    }
+  }
+}
+if ($vbDev.Count) {
+  Write-Host "VB-CABLE: already on this PC ($($vbDev[0].FriendlyName))"
+} else {
+  $vbBroken = @(Get-VbBroken)
+  if ($vbBroken) { Write-Host "VB-CABLE: device without a working driver: $(($vbBroken | ForEach-Object { "$($_.InstanceId) [$($_.Status), class '$($_.Class)']" }) -join ', ')" }
+  $setup = Join-Path $VbDir $(if ([Environment]::Is64BitOperatingSystem) { 'VBCABLE_Setup_x64.exe' } else { 'VBCABLE_Setup.exe' })
+  $cat = Join-Path $VbDir $(if ([Environment]::Is64BitOperatingSystem) { 'vbaudio_cable64_win7.cat' } else { 'vbaudio_cable_win7.cat' })
+  if (-not (Test-Path -LiteralPath $setup) -or -not (Test-Path -LiteralPath $cat)) {
+    Write-Host "VB-CABLE: missing on this PC, and no complete VB-CABLE pack in $VbDir - skipped"
+  } elseif ($CheckOnly) {
+    Write-Host "VB-CABLE: missing on this PC - would $(if ($osBuild -ge 22000 -and (Get-Devcon) -and (Test-Path -LiteralPath $vbInf)) { 'skip the setup (Windows 11) and run' } else { "install $(Split-Path -Leaf $setup); if that makes no working device:" }) devcon $(if (Get-VbBroken) { 'update' } else { 'install' }) $(Split-Path -Leaf $vbInf) VBAudioVACWDM (devcon: $(if (Get-Devcon) { Get-Devcon } else { 'NONE FOUND' }); Windows build $osBuild)"
+  } else {
+    # only the author's own signed files: the setup and the driver catalog must both be validly signed by him
+    $sigCat = Get-AuthenticodeSignature -LiteralPath $cat
+    $sigExe = Get-AuthenticodeSignature -LiteralPath $setup
+    # VB-Audio signs as "Vincent Burel" (driver catalogs) and, since pack 45, "BUREL VINCENT Entrepreneur individuel" (setup)
+    $okSig = { param($s) $s.Status -eq 'Valid' -and $s.SignerCertificate -and $s.SignerCertificate.Subject -match '(^|, )CN="?(Vincent Burel|BUREL VINCENT Entrepreneur individuel)"?(,|$)' }
+    if (-not (& $okSig $sigCat) -or -not (& $okSig $sigExe)) {
+      Write-Host "VB-CABLE: NOT installed - the files in $VbDir are not validly signed by VB-Audio (Vincent Burel): catalog $($sigCat.Status) $($sigCat.SignerCertificate.Subject -replace ',.*$', ''), setup $($sigExe.Status) $($sigExe.SignerCertificate.Subject -replace ',.*$', '')"
+      $failed = $true
+    } else {
+      Write-Host "VB-CABLE: missing - installing it silently"
+      $cert = $sigCat.SignerCertificate
+      $st = New-Object Security.Cryptography.X509Certificates.X509Store('TrustedPublisher', 'LocalMachine')
+      $st.Open('ReadWrite')
+      if (@($st.Certificates | Where-Object { $_.Thumbprint -eq $cert.Thumbprint }).Count) { Write-Host "  publisher already trusted ($($cert.Thumbprint))" }
+      else { $st.Add($cert); Write-Host "  publisher 'Vincent Burel' added to Trusted Publishers ($($cert.Thumbprint))" }
+      $st.Close()
+      $before = Get-AudioDefaults
+      Show-AudioDefaults 'before'
+      # 21 Nov 2026: on Windows 11 the setup has never made a working device (it says exit 0, every boot) - go straight to the
+      # direct install below instead of waiting for it first (Sunshine's remote mic waits for VB-CABLE)
+      $skipSetup = $osBuild -ge 22000 -and (Get-Devcon) -and (Test-Path -LiteralPath $vbInf)
+      if ($skipSetup) { $r = 'skipped'; Write-Host "  Windows 11 (build $osBuild): the setup is skipped - it makes no working VB-CABLE on Windows 11" }
+      else { $r = Invoke-Setup $setup '-i -h'; Restore-AudioDefaults $before }
+      $vbDev = @(Get-WorkingDevice $vbPattern)
+      # 20 Nov 2026: on the Windows 11 image the setup says exit 0 and makes nothing - then the driver goes in directly, the way
+      # Windows' own device installer does it (devcon = SetupAPI): a new root device "VBAudioVACWDM", or the driverless one updated
+      if (-not $vbDev.Count) {
+        $dc = Get-Devcon
+        if ($dc -and (Test-Path -LiteralPath $vbInf)) {
+          $verb = if (Get-VbBroken) { 'update' } else { 'install' }
+          Write-Host "  $(if ($skipSetup) { 'installing' } else { "the setup ($r) made no working VB-CABLE - installing" }) the driver directly: devcon $verb $(Split-Path -Leaf $vbInf) VBAudioVACWDM"
+          $dcRes = Invoke-Setup $dc ($verb + ' "' + $vbInf + '" VBAudioVACWDM') 90
+          Write-Host "  devcon: $(Format-DevconExit $dcRes)"
+          Restore-AudioDefaults $before
+          $vbDev = @(Get-WorkingDevice $vbPattern)
+          $r = "setup $r, devcon $verb $dcRes"
+        } else { Write-Host "  the setup ($r) made no working VB-CABLE, and no devcon / $(Split-Path -Leaf $vbInf) for a direct install" }
+      }
+      if ($vbDev.Count) { Write-Host "VB-CABLE: installed ($r) -> $($vbDev[0].FriendlyName)" }
+      else {
+        $left = @(Get-VbBroken)
+        Write-Host "VB-CABLE: NOT installed ($r)$(if ($left) { ' - device without driver: ' + (($left | ForEach-Object { "$($_.InstanceId) $($_.Status)" }) -join ', ') })"
+        $failed = $true
+      }
+      Show-AudioDefaults 'after'
+    }
+  }
+}
+# ---------- VB-CABLE's speaker / mic switched off in the Sound panel ----------
+# 20 Nov 2026 (owner: "Sunshine does not find VB-CABLE"): Sunshine 0JAYSHOP's mic for remote players (0JayMic, mic_backend auto /
+# vb_cable) writes the customer's voice into an ACTIVE speaker whose adapter is "VB-Audio Virtual Cable", and the game hears it
+# on "CABLE Output". A VB-CABLE speaker / mic that was disabled (in the image; several PCs show one renamed "NOT USE") is not
+# seen at all - so they are enabled here again, names kept. Only VB-CABLE's own endpoints; nothing else is touched.
+# (Get-OurEndpoints / Format-EpState above)
+function Get-VbEndpoints { Get-OurEndpoints '(?i)VB-Audio' }
+$vbEps = @(Get-VbEndpoints | Where-Object { $_.State -ne 4 })
+if ($vbEps) {
+  Write-Host "  VB-CABLE speakers / mics: $(($vbEps | ForEach-Object { "$($_.Flow) '$($_.Name)' $(Format-EpState $_.State)" }) -join ', ')"
+  foreach ($e in @($vbEps | Where-Object { $_.State -eq 2 })) {
+    if ($CheckOnly -or -not $audioOk) { Write-Host "  would enable VB-CABLE $($e.Flow) '$($e.Name)' (Sunshine's mic needs it)"; continue }
+    $hr = try { [OsyncAudio.Defaults]::Enable($e.Id) } catch { -1 }
+    Start-Sleep -Milliseconds 500
+    $now = @(Get-VbEndpoints | Where-Object { $_.Id -eq $e.Id } | Select-Object -First 1)
+    Write-Host ("  enabled VB-CABLE {0} '{1}' (Sunshine's mic needs it): 0x{2:X8} -> {3}" -f $e.Flow, $e.Name, $hr, $(if ($now) { Format-EpState $now[0].State } else { '?' }))
+  }
+  if (-not @($vbEps | Where-Object { $_.Flow -eq 'Render' -and $_.State -ne 4 }).Count) { Write-Host '  VB-CABLE has no speaker side on this PC - Sunshine cannot pass the remote player''s mic' }
+}
+
 # ---------- WO Mic ----------
 $wmExe = Find-WoMicClient
-$wmDev = Get-WorkingDevice '(?i)WOMic|WO Mic'
+$wmDev = @(Get-WorkingDevice '(?i)WOMic|WO Mic')
 # 20 Nov 2026 evening (9 Windows 10 PCs "mic problem" in the console): the image has WO Mic (program + device ROOT\MEDIA\0001
 # with the Microsoft-signed womic.sys), but at step 1f the device had not started yet. The setup ran again, 45 s, devcon update,
 # 3 s, still not started -> FAIL; the report a few minutes later showed the same device OK. So: program here and its device
@@ -288,9 +413,9 @@ if ($wmExe -and $wmDev.Count) {
     # Before, the driver was installed again at once from an OLD package (2017, signed only by its maker): that put the old
     # womic.sys under the setup's running device, left a second broken WO Mic device (problem 14) and made step 1f say FAIL on
     # 10 Windows 10 PCs although their WO Mic worked a minute later.
-    $wmDev = Get-WorkingDevice '(?i)WOMic|WO Mic'
+    $wmDev = @(Get-WorkingDevice '(?i)WOMic|WO Mic')
     $waited = 0
-    while (-not $wmDev.Count -and $waited -lt 45) { Start-Sleep -Seconds 3; $waited += 3; $wmDev = Get-WorkingDevice '(?i)WOMic|WO Mic' }
+    while (-not $wmDev.Count -and $waited -lt 45) { Start-Sleep -Seconds 3; $waited += 3; $wmDev = @(Get-WorkingDevice '(?i)WOMic|WO Mic' )}
     if ($waited) { Write-Host "  waited $waited s for the setup's WO Mic device: $(if ($wmDev.Count) { 'working' } else { 'still not working' })" }
     if (-not $wmDev.Count) {
       $dc = Get-Devcon
@@ -317,117 +442,71 @@ if ($wmExe -and $wmDev.Count) {
   }
 }
 
-# ---------- VB-CABLE ----------
-$vbPattern = '(?i)VBAudioVACWDM|VB-Audio Virtual Cable'
-$vbDev = Get-WorkingDevice $vbPattern
-# VB-Audio's Windows 10+ driver package (signed by Microsoft) for the direct install; older Windows: the Windows 7 one
-$vbInf = Join-Path $VbDir $(if ($osBuild -ge 16299) { 'vbMmeCable64_win10.inf' } else { 'vbMmeCable64_win7.inf' })
-# root device(s) with VB-CABLE's HardwareID but no working driver (the setup / an old install left them)
-function Get-VbBroken { @(Get-MediaDevice '(?i)VBAudioVACWDM' | Where-Object { "$($_.InstanceId)" -like 'ROOT\*' -and -not ("$($_.Status)" -eq 'OK' -and "$($_.Class)" -eq 'MEDIA') }) }
-# Windows may switch the default to the new CABLE device a moment after it appears: watch ~20 s, put the old one back
-function Restore-AudioDefaults($before) {
-  for ($i = 0; $i -lt 10; $i++) {
-    Start-Sleep -Seconds 2
-    if (-not $before) { return }
-    foreach ($f in 0, 1) {
-      $old = $before["$f/0"]
-      if (-not $old -or (Get-EndpointName $old) -match '(?i)CABLE') { continue }
-      $now = @(0, 1, 2 | ForEach-Object { [OsyncAudio.Defaults]::Get($f, $_) })
-      if (@($now | Where-Object { $_ -and $_ -ne $old -and (Get-EndpointName $_) -match '(?i)CABLE' }).Count) {
-        $hr = [OsyncAudio.Defaults]::Set($old)
-        Write-Host ("  default {0} had become a CABLE device - put back to {1} (0x{2:X8})" -f $(if ($f) { 'mic' } else { 'speaker' }), (Get-EndpointName $old), $hr)
-      }
-    }
-  }
+# ---------- WO Mic's microphone: the one programs see ----------
+# 21 Nov 2026 (owner: "some Windows block our microphone driver"): on the 7 PCs of one Windows 10 image (KORI01/02/04/05/09/14/23)
+# the WO Mic device and its driver (WOVAD) work, but "Microphone (WO Mic Device)" - what Sunshine, games, Discord and the phone
+# mic button use - is not in Windows' list (boot reports: SWD\MMDEVAPI\...{214C6F77-...} status Unknown, present False); the
+# other images have it. Step 1f said OK because only the device was looked at. Now the microphone itself is checked, and when
+# it is not active: 1 switched off in the Sound panel -> enabled  2 still not -> the WO Mic device is restarted (Windows builds
+# its microphone again)  3 still not -> WO Mic's Microsoft-signed driver is put on the device again (devcon update). Only WO
+# Mic's own device and microphone. Windows' microphone privacy switch is only REPORTED: it is for every microphone of the PC.
+function Get-WoMicEndpoint { @(Get-OurEndpoints '(?i)WO ?Mic' | Where-Object { $_.Flow -eq 'Capture' }) }
+function Test-WoMicEndpoint {
+  if (@(Get-WoMicEndpoint | Where-Object { $_.State -eq 1 }).Count) { return $true }
+  @(Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue | Where-Object { "$($_.FriendlyName)" -match '(?i)WO ?Mic' -and "$($_.Status)" -eq 'OK' }).Count -gt 0
 }
-if ($vbDev.Count) {
-  Write-Host "VB-CABLE: already on this PC ($($vbDev[0].FriendlyName))"
-} else {
-  $vbBroken = Get-VbBroken
-  if ($vbBroken) { Write-Host "VB-CABLE: device without a working driver: $(($vbBroken | ForEach-Object { "$($_.InstanceId) [$($_.Status), class '$($_.Class)']" }) -join ', ')" }
-  $setup = Join-Path $VbDir $(if ([Environment]::Is64BitOperatingSystem) { 'VBCABLE_Setup_x64.exe' } else { 'VBCABLE_Setup.exe' })
-  $cat = Join-Path $VbDir $(if ([Environment]::Is64BitOperatingSystem) { 'vbaudio_cable64_win7.cat' } else { 'vbaudio_cable_win7.cat' })
-  if (-not (Test-Path -LiteralPath $setup) -or -not (Test-Path -LiteralPath $cat)) {
-    Write-Host "VB-CABLE: missing on this PC, and no complete VB-CABLE pack in $VbDir - skipped"
-  } elseif ($CheckOnly) {
-    Write-Host "VB-CABLE: missing on this PC - would install $(Split-Path -Leaf $setup); if that makes no working device: devcon $(if (Get-VbBroken) { 'update' } else { 'install' }) $(Split-Path -Leaf $vbInf) VBAudioVACWDM (devcon: $(if (Get-Devcon) { Get-Devcon } else { 'NONE FOUND' }); Windows build $osBuild)"
-  } else {
-    # only the author's own signed files: the setup and the driver catalog must both be validly signed by him
-    $sigCat = Get-AuthenticodeSignature -LiteralPath $cat
-    $sigExe = Get-AuthenticodeSignature -LiteralPath $setup
-    # VB-Audio signs as "Vincent Burel" (driver catalogs) and, since pack 45, "BUREL VINCENT Entrepreneur individuel" (setup)
-    $okSig = { param($s) $s.Status -eq 'Valid' -and $s.SignerCertificate -and $s.SignerCertificate.Subject -match '(^|, )CN="?(Vincent Burel|BUREL VINCENT Entrepreneur individuel)"?(,|$)' }
-    if (-not (& $okSig $sigCat) -or -not (& $okSig $sigExe)) {
-      Write-Host "VB-CABLE: NOT installed - the files in $VbDir are not validly signed by VB-Audio (Vincent Burel): catalog $($sigCat.Status) $($sigCat.SignerCertificate.Subject -replace ',.*$', ''), setup $($sigExe.Status) $($sigExe.SignerCertificate.Subject -replace ',.*$', '')"
-      $failed = $true
-    } else {
-      Write-Host "VB-CABLE: missing - installing $(Split-Path -Leaf $setup) silently"
-      $cert = $sigCat.SignerCertificate
-      $st = New-Object Security.Cryptography.X509Certificates.X509Store('TrustedPublisher', 'LocalMachine')
-      $st.Open('ReadWrite')
-      if (@($st.Certificates | Where-Object { $_.Thumbprint -eq $cert.Thumbprint }).Count) { Write-Host "  publisher already trusted ($($cert.Thumbprint))" }
-      else { $st.Add($cert); Write-Host "  publisher 'Vincent Burel' added to Trusted Publishers ($($cert.Thumbprint))" }
-      $st.Close()
-      $before = Get-AudioDefaults
-      Show-AudioDefaults 'before'
-      $r = Invoke-Setup $setup '-i -h'
-      Restore-AudioDefaults $before
-      $vbDev = Get-WorkingDevice $vbPattern
-      # 20 Nov 2026: on the Windows 11 image the setup says exit 0 and makes nothing - then the driver goes in directly, the way
-      # Windows' own device installer does it (devcon = SetupAPI): a new root device "VBAudioVACWDM", or the driverless one updated
-      if (-not $vbDev.Count) {
-        $dc = Get-Devcon
-        if ($dc -and (Test-Path -LiteralPath $vbInf)) {
-          $verb = if (Get-VbBroken) { 'update' } else { 'install' }
-          Write-Host "  the setup ($r) made no working VB-CABLE - installing the driver directly: devcon $verb $(Split-Path -Leaf $vbInf) VBAudioVACWDM"
-          $dcRes = Invoke-Setup $dc ($verb + ' "' + $vbInf + '" VBAudioVACWDM') 90
-          Write-Host "  devcon: $(Format-DevconExit $dcRes)"
-          Restore-AudioDefaults $before
-          $vbDev = Get-WorkingDevice $vbPattern
-          $r = "setup $r, devcon $verb $dcRes"
-        } else { Write-Host "  the setup ($r) made no working VB-CABLE, and no devcon / $(Split-Path -Leaf $vbInf) for a direct install" }
+function Wait-WoMicEndpoint([int]$Seconds) { $w = 0; while (-not (Test-WoMicEndpoint) -and $w -lt $Seconds) { Start-Sleep -Seconds 2; $w += 2 }; Test-WoMicEndpoint }
+function Show-WoMicEndpoint([string]$When) {
+  $eps = @(Get-WoMicEndpoint)
+  Write-Host "  WO Mic microphone $When`: $(if ($eps) { ($eps | ForEach-Object { "'$($_.Name)' $(Format-EpState $_.State)" }) -join ', ' } else { "none in Windows' list" })"
+}
+$wmMedia = @(Get-MediaDevice '(?i)WOMic|WO Mic' | Where-Object { "$($_.Class)" -eq 'MEDIA' -and "$($_.Status)" -eq 'OK' })
+if ($wmMedia.Count) {
+  # a WO Mic device that has just started (the setup above, or a slow boot) builds its microphone a few seconds later
+  if (Wait-WoMicEndpoint 20) { Show-WoMicEndpoint 'ok' }
+  else {
+    Show-WoMicEndpoint 'NOT ACTIVE (programs cannot use it)'
+    if ($CheckOnly -or -not $audioOk) { Write-Host '  would: enable it / restart the WO Mic device / put its Microsoft-signed driver on again' }
+    else {
+      $ok = $false
+      foreach ($e in @(Get-WoMicEndpoint | Where-Object { $_.State -eq 2 })) {
+        $hr = try { [OsyncAudio.Defaults]::Enable($e.Id) } catch { -1 }
+        Write-Host ("  1 enabled WO Mic microphone '{0}' (switched off in the Sound panel): 0x{1:X8}" -f $e.Name, $hr)
       }
-      if ($vbDev.Count) { Write-Host "VB-CABLE: installed ($r) -> $($vbDev[0].FriendlyName)" }
+      $ok = Wait-WoMicEndpoint 6
+      if (-not $ok) {
+        foreach ($d in $wmMedia) {
+          try {
+            Disable-PnpDevice -InstanceId $d.InstanceId -Confirm:$false -ErrorAction Stop; Start-Sleep -Seconds 2
+            Enable-PnpDevice -InstanceId $d.InstanceId -Confirm:$false -ErrorAction Stop
+            Write-Host "  2 restarted the WO Mic device $($d.InstanceId) (Windows builds its microphone again)"
+          } catch { Write-Host "  2 could not restart $($d.InstanceId): $($_.Exception.Message)" }
+        }
+        $ok = Wait-WoMicEndpoint 30
+      }
+      if (-not $ok) {
+        $dc = Get-Devcon; $wmInf = Join-Path (Join-Path $WoMicDir 'driver') 'womic.inf'
+        if ($dc -and (Test-WoMicPackage)) {
+          $dcRes = Invoke-Setup $dc ('update "' + $wmInf + '" Root\WOMic') 90
+          Write-Host "  3 WO Mic's Microsoft-signed driver put on again: devcon update womic.inf Root\WOMic - $(Format-DevconExit $dcRes)"
+          $ok = Wait-WoMicEndpoint 60
+        } else { Write-Host "  3 no driver re-install: $(if (-not $dc) { 'no x64 devcon.exe' } else { 'Tools\WOMic\driver is not the pinned Microsoft-signed package' })" }
+      }
+      Show-WoMicEndpoint 'after'
+      if ($ok) { Write-Host '  WO Mic microphone: working now' }
       else {
-        $left = Get-VbBroken
-        Write-Host "VB-CABLE: NOT installed ($r)$(if ($left) { ' - device without driver: ' + (($left | ForEach-Object { "$($_.InstanceId) $($_.Status)" }) -join ', ') })"
+        $drv = $wmMedia | ForEach-Object { "$($_.InstanceId) driver $((Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName 'DEVPKEY_Device_DriverVersion' -ErrorAction SilentlyContinue).Data) $((Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName 'DEVPKEY_Device_DriverInfPath' -ErrorAction SilentlyContinue).Data)" }
+        Write-Host "  WO Mic microphone: STILL NOT in Windows' list ($($drv -join '; ')) - the phone mic / Sunshine cannot use WO Mic on this PC"
         $failed = $true
       }
-      Show-AudioDefaults 'after'
     }
   }
 }
-# ---------- VB-CABLE's speaker / mic switched off in the Sound panel ----------
-# 20 Nov 2026 (owner: "Sunshine does not find VB-CABLE"): Sunshine 0JAYSHOP's mic for remote players (0JayMic, mic_backend auto /
-# vb_cable) writes the customer's voice into an ACTIVE speaker whose adapter is "VB-Audio Virtual Cable", and the game hears it
-# on "CABLE Output". A VB-CABLE speaker / mic that was disabled (in the image; several PCs show one renamed "NOT USE") is not
-# seen at all - so they are enabled here again, names kept. Only VB-CABLE's own endpoints; nothing else is touched.
-# MMDevices registry: DeviceState 1 active, 2 disabled, 4 not present, 8 unplugged
-function Get-VbEndpoints {
-  foreach ($flow in 'Render', 'Capture') {
-    foreach ($k in @(Get-ChildItem "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\$flow" -ErrorAction SilentlyContinue)) {
-      $p = Get-ItemProperty -LiteralPath (Join-Path $k.PSPath 'Properties') -ErrorAction SilentlyContinue
-      $adapter = "$($p.'{b3f8fa53-0004-438e-9003-51a46e139bfc},6')"
-      if ($adapter -notmatch '(?i)VB-Audio') { continue }
-      $st = [int64]"0$((Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).DeviceState)" -band 0xF
-      [pscustomobject]@{ Flow = $flow; Name = "$($p.'{a45c254e-df1c-4efd-8020-67d146a850e0},2')"; Adapter = $adapter; State = $st
-        Id = '{0.0.' + $(if ($flow -eq 'Render') { '0' } else { '1' }) + '.00000000}.' + $k.PSChildName.ToLowerInvariant() }
-    }
-  }
-}
-function Format-EpState([int]$s) { switch ($s) { 1 { 'active' } 2 { 'DISABLED' } 4 { 'not present' } 8 { 'unplugged' } default { "state $s" } } }
-$vbEps = @(Get-VbEndpoints | Where-Object { $_.State -ne 4 })
-if ($vbEps) {
-  Write-Host "  VB-CABLE speakers / mics: $(($vbEps | ForEach-Object { "$($_.Flow) '$($_.Name)' $(Format-EpState $_.State)" }) -join ', ')"
-  foreach ($e in @($vbEps | Where-Object { $_.State -eq 2 })) {
-    if ($CheckOnly -or -not $audioOk) { Write-Host "  would enable VB-CABLE $($e.Flow) '$($e.Name)' (Sunshine's mic needs it)"; continue }
-    $hr = try { [OsyncAudio.Defaults]::Enable($e.Id) } catch { -1 }
-    Start-Sleep -Milliseconds 500
-    $now = @(Get-VbEndpoints | Where-Object { $_.Id -eq $e.Id } | Select-Object -First 1)
-    Write-Host ("  enabled VB-CABLE {0} '{1}' (Sunshine's mic needs it): 0x{2:X8} -> {3}" -f $e.Flow, $e.Name, $hr, $(if ($now) { Format-EpState $now[0].State } else { '?' }))
-  }
-  if (-not @($vbEps | Where-Object { $_.Flow -eq 'Render' -and $_.State -ne 4 }).Count) { Write-Host '  VB-CABLE has no speaker side on this PC - Sunshine cannot pass the remote player''s mic' }
-}
+# Windows' microphone privacy switch (for EVERY microphone of the PC - reported, never changed here)
+$micConsent = "$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone' -ErrorAction SilentlyContinue).Value)"
+$micPolicy = "$((Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -ErrorAction SilentlyContinue).LetAppsAccessMicrophone)"
+if ($micConsent -eq 'Deny' -or $micPolicy -eq '2') { Write-Host "  NOTE: Windows' microphone privacy switch is OFF on this PC (ConsentStore '$micConsent', policy LetAppsAccessMicrophone '$micPolicy') - programs get no sound from ANY mic; not changed here (Settings > Privacy > Microphone)" }
+
 # default speaker / mic is our CABLE device (or there is none yet - Windows 11 at this point of the boot): watch in the
 # background and give it back to the PC's own device when that shows up
 if (-not $CheckOnly -and $audioOk) {

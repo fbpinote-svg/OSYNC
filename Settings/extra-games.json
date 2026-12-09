@@ -202,6 +202,15 @@
       "exe": "F:\\Web\\RustDesk\\rustdesk.exe"
     },
     {
+      "id": "app-stardesk",
+      "title": "StarDesk",
+      "cat": "Apps",
+      "exe": "C:\\Windows\\System32\\wscript.exe",
+      "args": "\"H:\\OSYNC\\System\\Client\\StarDesk.vbs\"",
+      "root": "{OSYNC}\\Tools\\StarDesk",
+      "icon": "{OSYNC}\\Tools\\StarDesk\\StarDesk-Setup.exe"
+    },
+    {
       "id": "app-discordptb",
       "title": "Discord PTB",
       "cat": "Apps",

@@ -11,7 +11,14 @@ if (-not (Test-Path -LiteralPath (Join-Path $eaDir 'EA Desktop'))) { Write-Outpu
 $oldEsc = 'C:\\Program Files\\Electronic Arts\\EA Desktop'
 $newEsc = $eaDir -replace '\\', '\\'
 Write-Output "shared drives: $shared   EA app: $eaDir"
-$keys = 'HKLM\SOFTWARE\Electronic Arts', 'HKLM\SOFTWARE\WOW6432Node\Electronic Arts',
+# 21 Nov 2026: a file is written only when its content changed. The watcher runs this every hour, and a client that booted
+# while the file was being rewritten (KORI01 12:07:59, rewrite 12:08) read half a file: "reg import failed (1)", EA app FAIL.
+function Write-IfChanged([string]$file, [string]$text) {
+  if ((Test-Path -LiteralPath $file) -and [IO.File]::ReadAllText($file, [Text.Encoding]::Unicode) -ceq $text) { return $false }
+  $tmpf = "$file.new"; [IO.File]::WriteAllText($tmpf, $text, [Text.Encoding]::Unicode)
+  if (Test-Path -LiteralPath $file) { [IO.File]::Replace($tmpf, $file, [NullString]::Value) } else { Move-Item -LiteralPath $tmpf -Destination $file }
+  $true
+}$keys = 'HKLM\SOFTWARE\Electronic Arts', 'HKLM\SOFTWARE\WOW6432Node\Electronic Arts',
         'HKLM\SOFTWARE\Classes\origin', 'HKLM\SOFTWARE\Classes\origin2',
         'HKLM\SOFTWARE\Classes\link2ea', 'HKLM\SOFTWARE\Classes\ealink'
 $tmp = Join-Path $env:TEMP ('ea_snap_' + [guid]::NewGuid().ToString('N'))
@@ -28,10 +35,10 @@ foreach ($k in $keys) {
     [void]$body.AppendLine(''); [void]$body.Append($t.Replace($oldEsc, $newEsc).Replace($oldEsc.ToLower(), $newEsc))
 }
 $out = Join-Path $setupDir 'ea-client.reg'
-[IO.File]::WriteAllText($out, $body.ToString(), [Text.Encoding]::Unicode)
+$chg = Write-IfChanged $out $body.ToString()
 Get-ChildItem $tmp | ForEach-Object { $_.Delete() }; [IO.Directory]::Delete($tmp)
 $left = (Select-String -Path $out -Pattern 'Program Files\\\\Electronic Arts' -SimpleMatch:$false | Measure-Object).Count
-Write-Output "written: $out  (lines still pointing at C:\Program Files\Electronic Arts: $left)"
+Write-Output "$(if ($chg) { 'written' } else { 'unchanged' }): $out  (lines still pointing at C:\Program Files\Electronic Arts: $left)"
 
 # --- games installed through the EA app: their "Install Dir" keys (EA's install check), their
 #     uninstall keys (by Product GUID) and EA's install records, for games on shared disks E-I
@@ -63,7 +70,7 @@ foreach ($k in ($exportList | Sort-Object -Unique)) {
 }
 Get-ChildItem $tmp2 | ForEach-Object { $_.Delete() }; [IO.Directory]::Delete($tmp2)
 $gamesReg = Join-Path $setupDir 'ea-games.reg'
-[IO.File]::WriteAllText($gamesReg, $gb.ToString(), [Text.Encoding]::Unicode)
+[void](Write-IfChanged $gamesReg $gb.ToString())
 $installData = Join-Path $env:ProgramData 'EA Desktop\InstallData'
 if (Test-Path $installData) { & robocopy.exe $installData (Join-Path $setupDir 'InstallData') /MIR /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null }
 Write-Output ("EA games for clients: " + (($gameKeys.Keys | ForEach-Object { ($_ -split '\\')[-1] + ' -> ' + (Get-ItemProperty "Registry::$_").'Install Dir' }) -join '; '))

@@ -78,34 +78,35 @@ flowchart LR
 
 ## ตาราง API ทั้งหมดของคอนโซล
 
-เส้นทางทั้งหมดอยู่ใน `$handler` ของ [`Console-Server.ps1`](../Scripts/Console-Server.ps1#L410) ทุกคำขอต้องมี Host เป็น `localhost` หรือ `127.0.0.1` (ไม่งั้น 403) · คำขอ POST ต้องมีหัว `X-OSYNC: 1` (ไม่งั้น 403) · เส้นทางที่บังคับ POST แต่ส่ง GET มา = 405 · ฟังก์ชันโยน error = 400 พร้อมข้อความ · ไม่ตรงเส้นทางไหน = 404
+เส้นทางทั้งหมดอยู่ใน `$handler` ของ [`Console-Server.ps1`](../Scripts/Console-Server.ps1#L422) ทุกคำขอต้องมี Host เป็น `localhost` หรือ `127.0.0.1` (ไม่งั้น 403) · คำขอ POST ต้องมีหัว `X-OSYNC: 1` (ไม่งั้น 403) · เส้นทางที่บังคับ POST แต่ส่ง GET มา = 405 · ฟังก์ชันโยน error = 400 พร้อมข้อความ · ไม่ตรงเส้นทางไหน = 404
 
 | Method | Path | ทำอะไร (ฟังก์ชัน) | อาจเปลี่ยนอะไร | หน้าเว็บที่เรียก |
 |---|---|---|---|---|
 | GET | `/` | ส่ง `System\Console\index.html` | - | เปิดหน้า |
 | GET | `/static/<ชื่อไฟล์>` | ส่งไฟล์ใน `System\Console` ตามชื่อ (ชื่อใช้ได้แค่ `A-Z a-z 0-9 . _ -`) | - | ไม่มีใน index.html ตอนนี้ |
-| GET | `/poster/<path>` | ส่งรูป `.png .jpg .jpeg .webp .gif .ico .bmp` เฉพาะใต้ `Menu`, `Launchers`, โฟลเดอร์เกม (`Get-GameFolders`) หรือรูปที่ `games.json` ใช้อยู่ ([`Test-MenuImage`](../Scripts/Console-Server.ps1#L168)) · มี `..` = 404 | - | รูปการ์ดในหน้าเกม |
-| GET | `/api/status` | [`Get-ConsoleStatus`](../Scripts/Console-Server.ps1#L269) | - | `loadStatus` (ขั้นสูง › บันทึกระบบ) |
-| GET | `/api/games` | [`Get-ConsoleGames`](../Scripts/Console-Server.ps1#L96) + [`Get-Cats`](../Scripts/Console-Server.ps1#L72) | - | `loadGames` |
-| POST | `/api/game` `{id,title,cat,hide}` | [`Set-GameOverride`](../Scripts/Console-Server.ps1#L117) แล้ว [`Invoke-GameList`](../Scripts/Console-Server.ps1#L65) | `Settings\extra-games.json`, `Menu\data\games.json` | `saveGame` |
-| POST | `/api/icon` `{id,data}` | [`Set-GameIcon`](../Scripts/Console-Server.ps1#L150) แล้ว `Invoke-GameList` | `Menu\data\posters\<id>.png/.jpg/.webp`, `games.json` | `pickIcon` |
-| POST | `/api/icon/reset` `{id}` | [`Remove-GameIcon`](../Scripts/Console-Server.ps1#L163) แล้ว `Invoke-GameList` | ลบรูปใน `posters`, `games.json` | `resetIcon` |
+| GET | `/poster/<path>` | ส่งรูป `.png .jpg .jpeg .webp .gif .ico .bmp` เฉพาะใต้ `Menu`, `Launchers`, โฟลเดอร์เกม (`Get-GameFolders`) หรือรูปที่ `games.json` ใช้อยู่ ([`Test-MenuImage`](../Scripts/Console-Server.ps1#L169)) · มี `..` = 404 | - | รูปการ์ดในหน้าเกม |
+| GET | `/api/status` | [`Get-ConsoleStatus`](../Scripts/Console-Server.ps1#L270) | - | `loadStatus` (ขั้นสูง › บันทึกระบบ) |
+| GET | `/api/games` | [`Get-ConsoleGames`](../Scripts/Console-Server.ps1#L97) + [`Get-Cats`](../Scripts/Console-Server.ps1#L73) | - | `loadGames` |
+| POST | `/api/game` `{id,title,cat,hide}` | [`Set-GameOverride`](../Scripts/Console-Server.ps1#L118) แล้ว [`Invoke-GameList`](../Scripts/Console-Server.ps1#L66) | `Settings\extra-games.json`, `Menu\data\games.json` | `saveGame` |
+| POST | `/api/icon` `{id,data}` | [`Set-GameIcon`](../Scripts/Console-Server.ps1#L151) แล้ว `Invoke-GameList` | `Menu\data\posters\<id>.png/.jpg/.webp`, `games.json` | `pickIcon` |
+| POST | `/api/icon/reset` `{id}` | [`Remove-GameIcon`](../Scripts/Console-Server.ps1#L164) แล้ว `Invoke-GameList` | ลบรูปใน `posters`, `games.json` | `resetIcon` |
 | POST | `/api/update` | `Invoke-GameList` (รัน `Master-GameList.ps1`) | `games.json` | `runUpdate` |
-| GET | `/api/drives` | [`Get-ConsoleDrives`](../Scripts/Console-Server.ps1#L188) | - | `loadDrives` |
-| POST | `/api/drives/add` `{letter หรือ path, clientsOff}` | [`Add-GameDrive`](../Scripts/Console-Server.ps1#L224) แล้ว `Invoke-GameList` | สร้างโฟลเดอร์หมวดบนไดรฟ์, อาจเพิ่ม `GameFolders` ใน settings.txt, `games.json` | `addDrive` |
-| POST | `/api/drives/remove` `{path}` | [`Remove-GameDrive`](../Scripts/Console-Server.ps1#L259) แล้ว `Invoke-GameList` | ลบ path ออกจาก `GameFolders` (ไฟล์เกมไม่ถูกลบ), `games.json` | `removeDrive` |
+| GET | `/api/drives` | [`Get-ConsoleDrives`](../Scripts/Console-Server.ps1#L189) | - | `loadDrives` |
+| POST | `/api/drives/add` `{letter หรือ path, clientsOff}` | [`Add-GameDrive`](../Scripts/Console-Server.ps1#L225) แล้ว `Invoke-GameList` | สร้างโฟลเดอร์หมวดบนไดรฟ์, อาจเพิ่ม `GameFolders` ใน settings.txt, `games.json` | `addDrive` |
+| POST | `/api/drives/remove` `{path}` | [`Remove-GameDrive`](../Scripts/Console-Server.ps1#L260) แล้ว `Invoke-GameList` | ลบ path ออกจาก `GameFolders` (ไฟล์เกมไม่ถูกลบ), `games.json` | `removeDrive` |
 | GET | `/api/online` | [`Get-OnlineView`](../Scripts/Online-Library.ps1#L176) | สร้างโฟลเดอร์ `OnlineData`, เดินงานดาวน์โหลด ([`Update-PullJobs`](../Scripts/Online-Library.ps1#L259)) ซึ่งอาจเปิด aria2 และเขียน `jobs.json`, `torrents\` | `loadOnline` |
 | POST | `/api/online/publish` | [`Publish-Branch`](../Scripts/Online-Library.ps1#L165) | ฮับ: `branches\<สาขา>.json` · ในเครื่อง: `published.txt`, `sizes.json` | `publish` |
 | POST | `/api/online/pull` `{key}` | [`Start-Pull`](../Scripts/Online-Library.ps1#L236) | ฮับ: `requests.json` · ในเครื่อง: `jobs.json` และอาจเริ่ม aria2 | `pull` |
 | GET | `/api/online/jobs` | [`Get-PullJobs`](../Scripts/Online-Library.ps1#L207) | - | ไม่มีใน index.html ตอนนี้ |
-| GET | `/api/overview` | [`Get-ConsoleOverview`](../Scripts/Console-Server.ps1#L324) | - | `loadHome` |
-| GET | `/api/clients` | [`Get-ConsoleClients`](../Scripts/Console-Server.ps1#L293) | - | `loadClients` |
-| GET | `/api/client?ip=<IP>` | [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L318) | - | `showReport` |
-| GET | `/api/settings` | [`Get-SettingsView`](../Scripts/Console-Server.ps1#L352) | - | `loadSettings`, `loadRaw` |
-| POST | `/api/setting` `{key,value}` | [`Set-ConsoleSetting`](../Scripts/Console-Server.ps1#L365) | แก้ 1 บรรทัดใน `Settings\settings.txt` | `saveSetting` |
-| GET | `/api/shop` | [`Get-ShopView`](../Scripts/Console-Server.ps1#L374) | - | `loadShop` |
-| POST | `/api/shop` `{apiUrl,machineId,brandName,menuOnly,sidePanel}` | [`Set-ShopConfig`](../Scripts/Console-Server.ps1#L385) | 5 ค่าใน `Menu\config.json` | `saveShop` |
-| POST | `/api/shop/test` | [`Test-ShopApi`](../Scripts/Console-Server.ps1#L399) | - (ส่ง GET ไป `<apiUrl>/station/session`) | `testShop` |
+| GET | `/api/overview` | [`Get-ConsoleOverview`](../Scripts/Console-Server.ps1#L336) | - | `loadHome` |
+| GET | `/api/clients` | [`Get-ConsoleClients`](../Scripts/Console-Server.ps1#L294) | - | `loadClients` |
+| GET | `/api/client?ip=<IP>` | [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L329) | - | `showReport` |
+| GET | `/api/client?ip=<IP>&kind=sunshine` (21 พ.ย. 2026) | [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L329) — รายงาน Sunshine ล่าสุดจาก `ClientReports\Sunshine` | - | `showReport(ip, pc, 'sunshine')` |
+| GET | `/api/settings` | [`Get-SettingsView`](../Scripts/Console-Server.ps1#L364) | - | `loadSettings`, `loadRaw` |
+| POST | `/api/setting` `{key,value}` | [`Set-ConsoleSetting`](../Scripts/Console-Server.ps1#L377) | แก้ 1 บรรทัดใน `Settings\settings.txt` | `saveSetting` |
+| GET | `/api/shop` | [`Get-ShopView`](../Scripts/Console-Server.ps1#L386) | - | `loadShop` |
+| POST | `/api/shop` `{apiUrl,machineId,brandName,menuOnly,sidePanel}` | [`Set-ShopConfig`](../Scripts/Console-Server.ps1#L397) | 5 ค่าใน `Menu\config.json` | `saveShop` |
+| POST | `/api/shop/test` | [`Test-ShopApi`](../Scripts/Console-Server.ps1#L411) | - (ส่ง GET ไป `<apiUrl>/station/session`) | `testShop` |
 | POST | `/api/_stop` | หยุดเซิร์ฟเวอร์ (ได้เฉพาะเปิดด้วย `-AllowStop`) ไม่งั้น 404 | - | `Test-Console.ps1` |
 
 หมายเหตุ: เส้นทาง GET ไม่ได้เช็ก method (ส่ง POST ที่มีหัว `X-OSYNC` มาก็ได้คำตอบเดียวกัน) · `/api/shop` ใช้ path เดียวกันทั้งอ่าน (ไม่ใช่ POST) และบันทึก (POST)
@@ -237,36 +238,36 @@ flowchart TD
 
 | ฟังก์ชัน | บรรทัด | หลักการทำงาน |
 |---|---|---|
-| [`Read-JsonFile`](../Scripts/Console-Server.ps1#L48) | 48 | อ่าน JSON แบบ UTF-8 ตัด BOM · ไม่มีไฟล์ = `$null` |
-| [`Write-TextFile`](../Scripts/Console-Server.ps1#L49) | 49 | เขียนเป็น CRLF ลง `<ไฟล์>.tmp` แล้วย้ายทับ · คง BOM ถ้าไฟล์เดิมมี |
-| [`Set-SettingLine`](../Scripts/Console-Server.ps1#L57) | 57 | แก้บรรทัด `Key=` แรกใน settings.txt (คอมเมนต์อื่นอยู่ครบ) · ไม่มี = เพิ่มท้ายไฟล์พร้อมคอมเมนต์ "set by the admin console" |
-| [`Invoke-GameList`](../Scripts/Console-Server.ps1#L65) | 65 | รัน `Master-GameList.ps1` ในอีก process · คืน `ok` (exit 0) และ 12 บรรทัดท้ายของผล |
-| [`Get-Cats`](../Scripts/Console-Server.ps1#L72) | 72 | หมวดมาตรฐาน + ทุกหมวดที่ games.json / extra-games.json ใช้อยู่ (ชื่อหมวดต้องขึ้นด้วยตัวอักษร/ตัวเลข ยาวไม่เกิน 40) |
-| [`Get-ExtraIndex`](../Scripts/Console-Server.ps1#L82) | 82 | จัด extra-games.json ตาม id: รายการที่มี `exe` = เกมที่เพิ่มเอง (ชื่อ/หมวดของมันเอง) · ไม่มี `exe` = ค่าทับ (title, cat, hide) |
-| [`Get-ConsoleGames`](../Scripts/Console-Server.ps1#L96) | 96 | รายการเกมจาก games.json + เกมที่ซ่อนอยู่ (ไม่อยู่ใน games.json) พร้อมธง renamed / recat / added / customIcon |
-| [`Set-Prop`](../Scripts/Console-Server.ps1#L116) | 116 | ตั้งค่า property ในที่เดิม (ลำดับคีย์ไม่เปลี่ยน) ไม่มีก็เพิ่ม |
-| [`Set-GameOverride`](../Scripts/Console-Server.ps1#L117) | 117 | แก้ชื่อ / หมวด / ซ่อน ใน extra-games.json ดูหัวข้อย่อยด้านล่าง |
-| [`Set-GameIcon`](../Scripts/Console-Server.ps1#L150) | 150 | รับรูป base64 (ตัด `data:...,` ออก) ขนาด 32 ไบต์ – 8 MB · ดูไบต์หัวไฟล์ว่าเป็น PNG / JPG / WEBP · ลบรูปเก่าทุกนามสกุลแล้วเขียน `posters\<id><นามสกุล>` |
-| [`Remove-GameIcon`](../Scripts/Console-Server.ps1#L163) | 163 | ลบ `posters\<id>.png/.jpg/.jpeg/.webp` |
-| [`Test-MenuImage`](../Scripts/Console-Server.ps1#L168) | 168 | รูปนี้เมนูใช้อยู่ไหม: เก็บชุด path จาก `img` = `/poster/...` ของ games.json (โหลดใหม่เมื่อ games.json เปลี่ยน) |
-| [`Test-DisklessDisk`](../Scripts/Console-Server.ps1#L182) | 182 | เป็นดิสก์ของโปรแกรม diskless ไหม: มีโฟลเดอร์ `kimage kwrite kcache lwimage lwwrite WriteBack` ที่ราก หรือไฟล์ `.vhd .vhdx .vmdk .img` ที่ราก |
-| [`Get-ConsoleDrives`](../Scripts/Console-Server.ps1#L188) | 188 | ทุกไดรฟ์ fixed: ขนาด ที่ว่าง แชร์ไหม ไลบรารี Steam (กี่เกม) โฟลเดอร์หมวด โฟลเดอร์เกม เกมในเมนูที่เปิดจากไดรฟ์นั้น และเหตุผลที่ใช้เก็บเกมไม่ได้ (`system` `diskless` `hasGames` `notShared`) · หาแบบของร้าน `style` = `top` หรือ `game` |
-| [`Add-GameDrive`](../Scripts/Console-Server.ps1#L224) | 224 | เพิ่มไดรฟ์เกม ดูหัวข้อย่อยด้านล่าง |
-| [`Remove-GameDrive`](../Scripts/Console-Server.ps1#L259) | 259 | เอา path ออกจาก `GameFolders` · ไม่อยู่ในนั้น = error (โฟลเดอร์หลัก GamesFolder เอาออกไม่ได้) |
-| [`Get-ConsoleStatus`](../Scripts/Console-Server.ps1#L269) | 269 | สถานะเร็ว: ชื่อเครื่อง เครื่องแม่ไหม จำนวนเกม เวลาอัปเดต games.json · ตัวเฝ้าทำงานไหมดูจาก mutex · ทำงานจากโฟลเดอร์ไหนดูจาก log "watcher started from ..." · 15 บรรทัดท้ายของ log · ค่า online (hub, branch, engine, enabled, upnp) |
-| [`Get-ReportDirs`](../Scripts/Console-Server.ps1#L285) | 285 | โฟลเดอร์รายงานเครื่องลูกที่มีอยู่จริง: `%ProgramData%\OSYNC\ClientReports`, `%USERPROFILE%\OSYNC-StepB\oslink-reports` |
-| [`Get-ReportFiles`](../Scripts/Console-Server.ps1#L286) | 286 | ไฟล์ชื่อแบบ `<IP>-<ตัวเลข>.txt` ในโฟลเดอร์ด้านบน |
-| [`Read-ReportHead`](../Scripts/Console-Server.ps1#L287) | 287 | อ่านบรรทัดแรก `report <pc> phase=<x> now=<วันเวลา> boot=<x>` |
-| [`Get-ConsoleClients`](../Scripts/Console-Server.ps1#L293) | 293 | จัดกลุ่มรายงานตาม IP · หาไฟล์ที่มี `RESULT` ใน 8 ไฟล์ล่าสุด แยกขั้นตอนบูตที่ `FAIL` · หาบรรทัด Sunshine และการแชร์ไฟล์เซิร์ฟ FiveM · เรียงตามชื่อเครื่อง |
-| [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L318) | 318 | ข้อความเต็มของรายงานล่าสุดของ IP นั้น (IP ต้องเป็นเลข 4 ชุด) |
-| [`Get-ConsoleOverview`](../Scripts/Console-Server.ps1#L324) | 324 | ข้อมูลหน้าหลัก: ระบบ 5 อย่างบนเครื่องแม่ (ตัวเฝ้า + พอร์ต 4670 4671 4669 4667) ที่ว่างไดรฟ์ใน SharedDrives แคช FiveM รายชื่อเครื่องลูกและตัวนับ (เปิดวันนี้ = ภายใน 720 นาที) |
-| [`Get-SettingsView`](../Scripts/Console-Server.ps1#L352) | 352 | ทุก `Key=Value` ใน settings.txt พร้อมคอมเมนต์ที่อยู่เหนือมันเป็นคำอธิบาย · `onoff` = ค่าเป็น on/off · กลุ่ม `client` (Client*), `online` (Online*), `other` |
-| [`Set-ConsoleSetting`](../Scripts/Console-Server.ps1#L365) | 365 | แก้ค่า 1 คีย์: ชื่อคีย์ต้องถูกแบบและมีอยู่แล้วในไฟล์ · ค่าห้ามมีขึ้นบรรทัดใหม่ ยาวไม่เกิน 400 |
-| [`Get-ShopView`](../Scripts/Console-Server.ps1#L374) | 374 | อ่าน `apiUrl machineId brandName ui.menuOnly ui.sidePanel` จาก Menu\config.json + ข้อความ SHOP-API.md |
-| [`Set-JsonScalar`](../Scripts/Console-Server.ps1#L380) | 380 | แทนค่า `"key": <ค่า>` ตัวแรกในข้อความ JSON ด้วย regex (ข้อความส่วนอื่นไม่เปลี่ยน) · ไม่เจอคีย์ = error |
-| [`Set-ShopConfig`](../Scripts/Console-Server.ps1#L385) | 385 | ตรวจค่า (URL แบบ `http(s)://host[:port]/path`, รหัสเครื่อง `A-Z 0-9 _ . -` ≤40, ชื่อร้านไม่ว่าง ไม่มี `"` `\` ≤40) แทน 5 ค่า ตรวจว่ายังเป็น JSON ได้ แล้วเขียน |
-| [`Test-ShopApi`](../Scripts/Console-Server.ps1#L399) | 399 | GET `<apiUrl>/station/session?machineId=<id>` หัว `X-Machine-ID` รอ 5 วิ (รหัสว่าง = `KORI01`) · คืนรหัส HTTP + 800 ตัวอักษรแรก หรือข้อความ error |
-| `$handler` (scriptblock) | [410](../Scripts/Console-Server.ps1#L410) | เช็ก Host / X-OSYNC แล้วแยกเส้นทางตามตาราง API |
+| [`Read-JsonFile`](../Scripts/Console-Server.ps1#L49) | 49 | อ่าน JSON แบบ UTF-8 ตัด BOM · ไม่มีไฟล์ = `$null` |
+| [`Write-TextFile`](../Scripts/Console-Server.ps1#L50) | 50 | เขียนเป็น CRLF ลง `<ไฟล์>.tmp` แล้วย้ายทับ · คง BOM ถ้าไฟล์เดิมมี |
+| [`Set-SettingLine`](../Scripts/Console-Server.ps1#L58) | 58 | แก้บรรทัด `Key=` แรกใน settings.txt (คอมเมนต์อื่นอยู่ครบ) · ไม่มี = เพิ่มท้ายไฟล์พร้อมคอมเมนต์ "set by the admin console" |
+| [`Invoke-GameList`](../Scripts/Console-Server.ps1#L66) | 66 | รัน `Master-GameList.ps1` ในอีก process · คืน `ok` (exit 0) และ 12 บรรทัดท้ายของผล |
+| [`Get-Cats`](../Scripts/Console-Server.ps1#L73) | 73 | หมวดมาตรฐาน + ทุกหมวดที่ games.json / extra-games.json ใช้อยู่ (ชื่อหมวดต้องขึ้นด้วยตัวอักษร/ตัวเลข ยาวไม่เกิน 40) |
+| [`Get-ExtraIndex`](../Scripts/Console-Server.ps1#L83) | 83 | จัด extra-games.json ตาม id: รายการที่มี `exe` = เกมที่เพิ่มเอง (ชื่อ/หมวดของมันเอง) · ไม่มี `exe` = ค่าทับ (title, cat, hide) |
+| [`Get-ConsoleGames`](../Scripts/Console-Server.ps1#L97) | 97 | รายการเกมจาก games.json + เกมที่ซ่อนอยู่ (ไม่อยู่ใน games.json) พร้อมธง renamed / recat / added / customIcon |
+| [`Set-Prop`](../Scripts/Console-Server.ps1#L117) | 117 | ตั้งค่า property ในที่เดิม (ลำดับคีย์ไม่เปลี่ยน) ไม่มีก็เพิ่ม |
+| [`Set-GameOverride`](../Scripts/Console-Server.ps1#L118) | 118 | แก้ชื่อ / หมวด / ซ่อน ใน extra-games.json ดูหัวข้อย่อยด้านล่าง |
+| [`Set-GameIcon`](../Scripts/Console-Server.ps1#L151) | 151 | รับรูป base64 (ตัด `data:...,` ออก) ขนาด 32 ไบต์ – 8 MB · ดูไบต์หัวไฟล์ว่าเป็น PNG / JPG / WEBP · ลบรูปเก่าทุกนามสกุลแล้วเขียน `posters\<id><นามสกุล>` |
+| [`Remove-GameIcon`](../Scripts/Console-Server.ps1#L164) | 164 | ลบ `posters\<id>.png/.jpg/.jpeg/.webp` |
+| [`Test-MenuImage`](../Scripts/Console-Server.ps1#L169) | 169 | รูปนี้เมนูใช้อยู่ไหม: เก็บชุด path จาก `img` = `/poster/...` ของ games.json (โหลดใหม่เมื่อ games.json เปลี่ยน) |
+| [`Test-DisklessDisk`](../Scripts/Console-Server.ps1#L183) | 183 | เป็นดิสก์ของโปรแกรม diskless ไหม: มีโฟลเดอร์ `kimage kwrite kcache lwimage lwwrite WriteBack` ที่ราก หรือไฟล์ `.vhd .vhdx .vmdk .img` ที่ราก |
+| [`Get-ConsoleDrives`](../Scripts/Console-Server.ps1#L189) | 189 | ทุกไดรฟ์ fixed: ขนาด ที่ว่าง แชร์ไหม ไลบรารี Steam (กี่เกม) โฟลเดอร์หมวด โฟลเดอร์เกม เกมในเมนูที่เปิดจากไดรฟ์นั้น และเหตุผลที่ใช้เก็บเกมไม่ได้ (`system` `diskless` `hasGames` `notShared`) · หาแบบของร้าน `style` = `top` หรือ `game` |
+| [`Add-GameDrive`](../Scripts/Console-Server.ps1#L225) | 225 | เพิ่มไดรฟ์เกม ดูหัวข้อย่อยด้านล่าง |
+| [`Remove-GameDrive`](../Scripts/Console-Server.ps1#L260) | 260 | เอา path ออกจาก `GameFolders` · ไม่อยู่ในนั้น = error (โฟลเดอร์หลัก GamesFolder เอาออกไม่ได้) |
+| [`Get-ConsoleStatus`](../Scripts/Console-Server.ps1#L270) | 270 | สถานะเร็ว: ชื่อเครื่อง เครื่องแม่ไหม จำนวนเกม เวลาอัปเดต games.json · ตัวเฝ้าทำงานไหมดูจาก mutex · ทำงานจากโฟลเดอร์ไหนดูจาก log "watcher started from ..." · 15 บรรทัดท้ายของ log · ค่า online (hub, branch, engine, enabled, upnp) |
+| [`Get-ReportDirs`](../Scripts/Console-Server.ps1#L286) | 286 | โฟลเดอร์รายงานเครื่องลูกที่มีอยู่จริง: `%ProgramData%\OSYNC\ClientReports`, `%USERPROFILE%\OSYNC-StepB\oslink-reports` |
+| [`Get-ReportFiles`](../Scripts/Console-Server.ps1#L287) | 287 | ไฟล์ชื่อแบบ `<IP>-<ตัวเลข>.txt` ในโฟลเดอร์ด้านบน |
+| [`Read-ReportHead`](../Scripts/Console-Server.ps1#L288) | 288 | อ่านบรรทัดแรก `report <pc> phase=<x> now=<วันเวลา> boot=<x>` |
+| [`Get-ConsoleClients`](../Scripts/Console-Server.ps1#L294) | 294 | จัดกลุ่มรายงานตาม IP · หาไฟล์ที่มี `RESULT` ใน 8 ไฟล์ล่าสุด แยกขั้นตอนบูตที่ `FAIL` · หาบรรทัด Sunshine และการแชร์ไฟล์เซิร์ฟ FiveM · เรียงตามชื่อเครื่อง |
+| [`Get-ConsoleClientReport`](../Scripts/Console-Server.ps1#L329) | 329 | ข้อความเต็มของรายงานล่าสุดของ IP นั้น (IP ต้องเป็นเลข 4 ชุด) |
+| [`Get-ConsoleOverview`](../Scripts/Console-Server.ps1#L336) | 336 | ข้อมูลหน้าหลัก: ระบบ 5 อย่างบนเครื่องแม่ (ตัวเฝ้า + พอร์ต 4670 4671 4669 4667) ที่ว่างไดรฟ์ใน SharedDrives แคช FiveM รายชื่อเครื่องลูกและตัวนับ (เปิดวันนี้ = ภายใน 720 นาที) |
+| [`Get-SettingsView`](../Scripts/Console-Server.ps1#L364) | 364 | ทุก `Key=Value` ใน settings.txt พร้อมคอมเมนต์ที่อยู่เหนือมันเป็นคำอธิบาย · `onoff` = ค่าเป็น on/off · กลุ่ม `client` (Client*), `online` (Online*), `other` |
+| [`Set-ConsoleSetting`](../Scripts/Console-Server.ps1#L377) | 377 | แก้ค่า 1 คีย์: ชื่อคีย์ต้องถูกแบบและมีอยู่แล้วในไฟล์ · ค่าห้ามมีขึ้นบรรทัดใหม่ ยาวไม่เกิน 400 |
+| [`Get-ShopView`](../Scripts/Console-Server.ps1#L386) | 386 | อ่าน `apiUrl machineId brandName ui.menuOnly ui.sidePanel` จาก Menu\config.json + ข้อความ SHOP-API.md |
+| [`Set-JsonScalar`](../Scripts/Console-Server.ps1#L392) | 392 | แทนค่า `"key": <ค่า>` ตัวแรกในข้อความ JSON ด้วย regex (ข้อความส่วนอื่นไม่เปลี่ยน) · ไม่เจอคีย์ = error |
+| [`Set-ShopConfig`](../Scripts/Console-Server.ps1#L397) | 397 | ตรวจค่า (URL แบบ `http(s)://host[:port]/path`, รหัสเครื่อง `A-Z 0-9 _ . -` ≤40, ชื่อร้านไม่ว่าง ไม่มี `"` `\` ≤40) แทน 5 ค่า ตรวจว่ายังเป็น JSON ได้ แล้วเขียน |
+| [`Test-ShopApi`](../Scripts/Console-Server.ps1#L411) | 411 | GET `<apiUrl>/station/session?machineId=<id>` หัว `X-Machine-ID` รอ 5 วิ (รหัสว่าง = `KORI01`) · คืนรหัส HTTP + 800 ตัวอักษรแรก หรือข้อความ error |
+| `$handler` (scriptblock) | [410](../Scripts/Console-Server.ps1#L422) | เช็ก Host / X-OSYNC แล้วแยกเส้นทางตามตาราง API |
 
 ### `Set-GameOverride` — แก้ชื่อ / หมวด / ซ่อน
 - **รับ:** `id` (ต้องเป็น `A-Z a-z 0-9 . _ -` ยาว 1–80) และ body ที่อาจมี `title`, `cat`, `hide`
@@ -318,7 +319,7 @@ flowchart TD
 | แท็บ / หน้าย่อย | แสดงอะไร | API |
 |---|---|---|
 | **หน้าหลัก** (`home`) | "สิ่งที่ควรดูตอนนี้": ระบบที่ไม่ทำงาน + วิธีแก้, ขั้นตอนบูตที่มีปัญหาแยกตามขั้น (รวมชื่อเครื่อง), ไดรฟ์เหลือ < 30 GB (แดง) / < 80 GB (ส้ม), ไม่มีเรื่อง = "ทุกอย่างปกติ" · การ์ดตัวเลข: เกมในเมนู, เครื่องลูกที่เปิดวันนี้, เครื่องที่มีปัญหา, ขนาดแคชเซิร์ฟ FiveM · ตารางระบบบนเครื่องแม่ · แถบที่ว่างไดรฟ์เกม · ปุ่ม "ตรวจใหม่" | `GET /api/overview` |
-| **เครื่องลูก** (`clients`) | สรุปปัญหาเป็นชิป · ค้นหาเครื่อง · "เฉพาะเครื่องที่มีปัญหา" · ตาราง: เครื่อง, เปิดเครื่องล่าสุด, สถานะ (ปกติ / มีปัญหา / แก้แล้วรอรีบูต), Sunshine, FiveM · ปุ่ม "รายละเอียด" เปิดรายงานเต็ม | `GET /api/clients`, `GET /api/client?ip=` |
+| **เครื่องลูก** (`clients`) | สรุปปัญหาเป็นชิป · ค้นหาเครื่อง · "เฉพาะเครื่องที่มีปัญหา" · ตาราง: เครื่อง, เปิดเครื่องล่าสุด, สถานะ (ปกติ / มีปัญหา / แก้แล้วรอรีบูต), Sunshine, FiveM · ปุ่ม "รายละเอียด" เปิดรายงานเต็ม · (21 พ.ย. 2026) ช่อง Sunshine มีการสตรีมล่าสุดจากรายงาน Sunshine 48 ชม. (เวลา, จอที่ใช้, ลูกค้าขอ, จำนวนครั้ง) ปัญหาเป็นตัวแดง ลิงก์ "log Sunshine" เปิดรายงาน และชิป "Sunshine (จาก log)" นับเครื่องที่มีปัญหา | `GET /api/clients`, `GET /api/client?ip=` |
 | **เกมในเมนู** (`games`) | การ์ดเกม (รูป, หมวด, ป้าย ซ่อนอยู่ / เพิ่มเอง / เปลี่ยนชื่อ / รูปของร้าน) · ค้นหา กรองหมวด แสดงเกมที่ซ่อน · แก้ไข (ชื่อ หมวด ซ่อน) · เปลี่ยนรูป · คืนรูปเดิม · "อัปเดตรายการเกม" · คำเตือน: ทุกการแก้เขียนรายการเกมใหม่ แก้ตอนร้านปิดดีที่สุด | `GET /api/games`, `POST /api/game`, `POST /api/icon`, `POST /api/icon/reset`, `POST /api/update` |
 | **ตั้งค่า › การทำงานของเครื่องลูก** (`set-client`) | คีย์ `Client*` ของ settings.txt จัดกลุ่มเป็นภาษาไทย (ความปลอดภัย, หน้าจอ, เกม, โปรแกรม, จอ / สตรีม, OSLink, ระบบ, อื่น ๆ) · สวิตช์ on/off, ตัวเลือก "เปิดทุกเครื่อง / เฉพาะบางเครื่อง / ปิด", "แก้ให้อัตโนมัติ / ถามก่อน / ไม่แก้" · เปลี่ยนแล้วบันทึกทันที | `GET /api/settings`, `POST /api/setting` |
 | **ตั้งค่า › ระบบเวลา / ร้านค้า** (`set-shop`) | ที่อยู่เซิร์ฟเวอร์ร้าน, เปิดหน้านับเวลา + ร้านค้า (= `menuOnly` กลับค่า), แถบขวา, ชื่อร้าน, รหัสเครื่อง · ปุ่มบันทึก / ลองต่อเซิร์ฟเวอร์ / อ่านเอกสาร SHOP-API.md | `GET /api/shop`, `POST /api/shop`, `POST /api/shop/test` |
@@ -338,6 +339,8 @@ flowchart TD
 ![เครื่องลูก](images/console-2-clients.png)
 
 *ภาพจริงจากคอนโซลของร้าน ถ่ายเมื่อ 20 พ.ย. 2026: ชิปสรุปปัญหาด้านบน และตารางเครื่อง KORI 23 เครื่อง (สถานะ, Sunshine, FiveM, ปุ่มรายละเอียด)*
+
+ช่อง Sunshine (21 พ.ย. 2026, หลังภาพนี้): ใต้สถานะเดิมมีบรรทัด "สตรีมล่าสุด MM-dd HH:mm · จอ ... · ลูกค้าขอ ... · n ครั้ง/48 ชม." จาก `sunLog` ของ `/api/clients` (`Get-SunshinePcSummary` ใน `SunshineLog-Lib.ps1`) และปัญหาภาษาไทยจาก `sunProblems`: สตรีมที่มี error + error ล่าสุด, error ตอนไม่มีคนสตรีม, อุปกรณ์ / ไดรเวอร์มีปัญหา, Sunshine ไม่ได้ทำงานตอนส่งรายงาน · ทดสอบด้วยรายงานจำลองของ KORI12 บนคอนโซลทดสอบพอร์ต 46677
 
 #### เกมในเมนู (`loadGames` → `/api/games`)
 ![เกมในเมนู](images/console-3-games.png)
@@ -372,39 +375,39 @@ flowchart TD
 | [`modal`](../Console/index.html#L207) | 207 | หน้าต่างลอยแสดงข้อความยาว (รายงานเครื่องลูก, SHOP-API.md) |
 | [`openPage`](../Console/index.html#L211) | 211 | สลับแท็บแล้วเรียกฟังก์ชันโหลดใน `PAGES` |
 | [`openSub`](../Console/index.html#L218) | 218 | สลับหน้าย่อยแล้วเรียกฟังก์ชันใน `SUBLOAD` |
-| [`stepOf`](../Console/index.html#L230) | 230 | แยกรหัสขั้นตอนบูตจากข้อความ fail แล้วแปลงเป็นชื่อไทยจาก `STEP` |
-| [`isFixed`](../Console/index.html#L231) | 231 | ปัญหาขั้นนี้แก้บนเครื่องแม่แล้ว และรายงานเก่ากว่าเวลาที่แก้ (`FIXED`) = "แก้แล้ว รอรีบูต" |
-| [`realClients`](../Console/index.html#L233) | 233 | เก็บเฉพาะเครื่องชื่อ `KORI*` และไม่ใช่ IP เครื่องแม่ |
-| [`ago`](../Console/index.html#L234) | 234 | นาที → "x นาทีก่อน / ชม.ก่อน / วันก่อน" |
-| [`loadHome`](../Console/index.html#L244) | 244 | เรียก `/api/overview` ครั้งเดียว แล้ววาดรายการที่ต้องทำ การ์ดตัวเลข ตารางระบบ แถบไดรฟ์ |
-| [`loadClients`](../Console/index.html#L272) | 272 | เรียก `/api/clients` นับปัญหาที่ยังไม่แก้เป็นชิป แล้ว `drawClients` |
-| [`drawClients`](../Console/index.html#L280) | 280 | วาดตารางเครื่องลูกตามคำค้นและตัวกรอง "มีปัญหา" · แปลบรรทัด Sunshine / FiveM เป็นไทย |
-| [`showReport`](../Console/index.html#L298) | 298 | เรียก `/api/client?ip=` แล้วเปิดรายงานใน modal |
-| [`loadSettings`](../Console/index.html#L326) | 326 | เรียก `/api/settings` เก็บใน `SETS` แล้ววาดทั้งหน้าเครื่องลูกและหน้าค่าทั้งหมด |
-| [`ctl`](../Console/index.html#L331) | 331 | สร้างตัวควบคุมตามชนิด: `ask` (on/ask/off), `multi` (ทุกเครื่อง / บางเครื่อง + ช่องชื่อ / ปิด), ค่าอื่น = สวิตช์ on/off |
-| [`multiChange`](../Console/index.html#L341) | 341 | เลือก "เฉพาะบางเครื่อง" = แสดงช่องชื่อเครื่อง · อย่างอื่น = บันทึกทันที |
-| [`drawSettings`](../Console/index.html#L346) | 346 | วาดคีย์กลุ่ม `client` ตามกลุ่มไทยใน `OPT` · คีย์ที่ไม่รู้จักไปกลุ่ม "อื่น ๆ" |
-| [`saveSetting`](../Console/index.html#L356) | 356 | POST `/api/setting` · ไม่สำเร็จ = toast แล้วโหลดใหม่ |
-| [`loadRaw`](../Console/index.html#L360) | 360 | ยังไม่มีข้อมูล = `loadSettings` ไม่งั้น `drawRaw` |
-| [`drawRaw`](../Console/index.html#L361) | 361 | วาดทุกคีย์ (กรองด้วยช่องค้นหา) · on/off = สวิตช์ อื่น ๆ = ช่องข้อความ |
-| [`loadShop`](../Console/index.html#L371) | 371 | เรียก `/api/shop` ใส่ค่าลงฟอร์ม เก็บข้อความเอกสาร |
-| [`shopBody`](../Console/index.html#L375) | 375 | อ่านฟอร์มเป็น `{apiUrl, machineId, brandName, menuOnly, sidePanel}` (`menuOnly` = ไม่ติ๊กหน้านับเวลา) |
-| [`saveShop`](../Console/index.html#L376) | 376 | ถ้าเปิดหน้านับเวลาแต่ไม่มีที่อยู่เซิร์ฟเวอร์ ถามยืนยันก่อน แล้ว POST `/api/shop` |
-| [`testShop`](../Console/index.html#L381) | 381 | POST `/api/shop/test` แสดงผลว่าต่อได้ (HTTP xxx) หรือไม่ได้ |
-| [`showDoc`](../Console/index.html#L385) | 385 | เปิด SHOP-API.md ใน modal |
-| [`loadGames`](../Console/index.html#L388) | 388 | เรียก `/api/games` เติมตัวกรองหมวด แล้ว `drawGames` |
-| [`drawGames`](../Console/index.html#L395) | 395 | วาดการ์ดเกมตามคำค้น หมวด และ "แสดงเกมที่ซ่อน" · รูปที่ร้านเปลี่ยนเอาเติม `?v=` กันแคช |
-| [`saveGame`](../Console/index.html#L421) | 421 | POST `/api/game` · ชื่อไม่เปลี่ยนและไม่เคยเปลี่ยน = ส่งชื่อว่าง (ไม่สร้างค่าทับ) |
-| [`pickIcon`](../Console/index.html#L427) | 427 | เลือกไฟล์ PNG/JPEG/WEBP ≤ 8 MB อ่านเป็น data URL แล้ว POST `/api/icon` |
-| [`resetIcon`](../Console/index.html#L433) | 433 | POST `/api/icon/reset` |
-| [`runUpdate`](../Console/index.html#L434) | 434 | POST `/api/update` แสดง log แล้วโหลดรายการเกมใหม่ |
-| [`loadDrives`](../Console/index.html#L437) | 437 | เรียก `/api/drives` วาดกล่อง "ระบบหาเกมจากที่ไหน" คำอธิบายตามแบบร้าน (`top` / `game`) และตารางไดรฟ์ |
-| [`addDrive`](../Console/index.html#L458) | 458 | ถามยืนยัน 2 ครั้ง (จะสร้างอะไร + เครื่องลูกปิดหมดไหม) แล้ว POST `/api/drives/add` พร้อม `clientsOff: true` |
-| [`removeDrive`](../Console/index.html#L464) | 464 | ถามยืนยันแล้ว POST `/api/drives/remove` (ไฟล์เกมไม่ถูกลบ) |
-| [`loadOnline`](../Console/index.html#L471) | 471 | เรียก `/api/online` วาดสถานะ ตารางเกมที่ขาด งาน และสาขา · มีงานค้างอยู่ = ตั้งเวลาเรียกตัวเองอีกใน 4 วิ |
-| [`publish`](../Console/index.html#L487) | 487 | POST `/api/online/publish` แสดงจำนวนเกมที่ส่ง |
-| [`pull`](../Console/index.html#L488) | 488 | POST `/api/online/pull` `{key}` แสดงปลายทาง |
-| [`loadStatus`](../Console/index.html#L491) | 491 | เรียก `/api/status` วาดกล่องสถานะและ log ตัวเฝ้า |
+| [`stepOf`](../Console/index.html#L232) | 232 | แยกรหัสขั้นตอนบูตจากข้อความ fail แล้วแปลงเป็นชื่อไทยจาก `STEP` |
+| [`isFixed`](../Console/index.html#L233) | 233 | ปัญหาขั้นนี้แก้บนเครื่องแม่แล้ว และรายงานเก่ากว่าเวลาที่แก้ (`FIXED`) = "แก้แล้ว รอรีบูต" |
+| [`realClients`](../Console/index.html#L235) | 235 | เก็บเฉพาะเครื่องชื่อ `KORI*` และไม่ใช่ IP เครื่องแม่ |
+| [`ago`](../Console/index.html#L236) | 236 | นาที → "x นาทีก่อน / ชม.ก่อน / วันก่อน" |
+| [`loadHome`](../Console/index.html#L246) | 246 | เรียก `/api/overview` ครั้งเดียว แล้ววาดรายการที่ต้องทำ การ์ดตัวเลข ตารางระบบ แถบไดรฟ์ |
+| [`loadClients`](../Console/index.html#L284) | 284 | เรียก `/api/clients` นับปัญหาที่ยังไม่แก้เป็นชิป แล้ว `drawClients` |
+| [`drawClients`](../Console/index.html#L293) | 293 | วาดตารางเครื่องลูกตามคำค้นและตัวกรอง "มีปัญหา" · แปลบรรทัด Sunshine / FiveM เป็นไทย |
+| [`showReport`](../Console/index.html#L320) | 320 | เรียก `/api/client?ip=` (`kind` = `sunshine` → รายงาน Sunshine) แล้วเปิดรายงานใน modal |
+| [`loadSettings`](../Console/index.html#L348) | 348 | เรียก `/api/settings` เก็บใน `SETS` แล้ววาดทั้งหน้าเครื่องลูกและหน้าค่าทั้งหมด |
+| [`ctl`](../Console/index.html#L353) | 353 | สร้างตัวควบคุมตามชนิด: `ask` (on/ask/off), `multi` (ทุกเครื่อง / บางเครื่อง + ช่องชื่อ / ปิด), ค่าอื่น = สวิตช์ on/off |
+| [`multiChange`](../Console/index.html#L363) | 363 | เลือก "เฉพาะบางเครื่อง" = แสดงช่องชื่อเครื่อง · อย่างอื่น = บันทึกทันที |
+| [`drawSettings`](../Console/index.html#L368) | 368 | วาดคีย์กลุ่ม `client` ตามกลุ่มไทยใน `OPT` · คีย์ที่ไม่รู้จักไปกลุ่ม "อื่น ๆ" |
+| [`saveSetting`](../Console/index.html#L378) | 378 | POST `/api/setting` · ไม่สำเร็จ = toast แล้วโหลดใหม่ |
+| [`loadRaw`](../Console/index.html#L382) | 382 | ยังไม่มีข้อมูล = `loadSettings` ไม่งั้น `drawRaw` |
+| [`drawRaw`](../Console/index.html#L383) | 383 | วาดทุกคีย์ (กรองด้วยช่องค้นหา) · on/off = สวิตช์ อื่น ๆ = ช่องข้อความ |
+| [`loadShop`](../Console/index.html#L393) | 393 | เรียก `/api/shop` ใส่ค่าลงฟอร์ม เก็บข้อความเอกสาร |
+| [`shopBody`](../Console/index.html#L397) | 397 | อ่านฟอร์มเป็น `{apiUrl, machineId, brandName, menuOnly, sidePanel}` (`menuOnly` = ไม่ติ๊กหน้านับเวลา) |
+| [`saveShop`](../Console/index.html#L398) | 398 | ถ้าเปิดหน้านับเวลาแต่ไม่มีที่อยู่เซิร์ฟเวอร์ ถามยืนยันก่อน แล้ว POST `/api/shop` |
+| [`testShop`](../Console/index.html#L403) | 403 | POST `/api/shop/test` แสดงผลว่าต่อได้ (HTTP xxx) หรือไม่ได้ |
+| [`showDoc`](../Console/index.html#L407) | 407 | เปิด SHOP-API.md ใน modal |
+| [`loadGames`](../Console/index.html#L410) | 410 | เรียก `/api/games` เติมตัวกรองหมวด แล้ว `drawGames` |
+| [`drawGames`](../Console/index.html#L417) | 417 | วาดการ์ดเกมตามคำค้น หมวด และ "แสดงเกมที่ซ่อน" · รูปที่ร้านเปลี่ยนเอาเติม `?v=` กันแคช |
+| [`saveGame`](../Console/index.html#L443) | 443 | POST `/api/game` · ชื่อไม่เปลี่ยนและไม่เคยเปลี่ยน = ส่งชื่อว่าง (ไม่สร้างค่าทับ) |
+| [`pickIcon`](../Console/index.html#L449) | 449 | เลือกไฟล์ PNG/JPEG/WEBP ≤ 8 MB อ่านเป็น data URL แล้ว POST `/api/icon` |
+| [`resetIcon`](../Console/index.html#L455) | 455 | POST `/api/icon/reset` |
+| [`runUpdate`](../Console/index.html#L456) | 456 | POST `/api/update` แสดง log แล้วโหลดรายการเกมใหม่ |
+| [`loadDrives`](../Console/index.html#L459) | 459 | เรียก `/api/drives` วาดกล่อง "ระบบหาเกมจากที่ไหน" คำอธิบายตามแบบร้าน (`top` / `game`) และตารางไดรฟ์ |
+| [`addDrive`](../Console/index.html#L480) | 480 | ถามยืนยัน 2 ครั้ง (จะสร้างอะไร + เครื่องลูกปิดหมดไหม) แล้ว POST `/api/drives/add` พร้อม `clientsOff: true` |
+| [`removeDrive`](../Console/index.html#L486) | 486 | ถามยืนยันแล้ว POST `/api/drives/remove` (ไฟล์เกมไม่ถูกลบ) |
+| [`loadOnline`](../Console/index.html#L493) | 493 | เรียก `/api/online` วาดสถานะ ตารางเกมที่ขาด งาน และสาขา · มีงานค้างอยู่ = ตั้งเวลาเรียกตัวเองอีกใน 4 วิ |
+| [`publish`](../Console/index.html#L509) | 509 | POST `/api/online/publish` แสดงจำนวนเกมที่ส่ง |
+| [`pull`](../Console/index.html#L510) | 510 | POST `/api/online/pull` `{key}` แสดงปลายทาง |
+| [`loadStatus`](../Console/index.html#L513) | 513 | เรียก `/api/status` วาดกล่องสถานะและ log ตัวเฝ้า |
 
 **ค่าคงที่ในหน้า:** `PAGES` (L210) · `SUBLOAD` (L217) · `STEP` (L227 ชื่อไทยของขั้นตอนบูต 0–8 เช่น `1f` = ไมค์มือถือ) · `FIXED` (L229) · `MASTER_IPS` (L232) · `SVC_FIX` (L237 วิธีแก้แต่ละระบบ) · `OPT` (L302 ชื่อไทย/กลุ่ม/ชนิดของคีย์ `Client*` 21 คีย์) · `stateTh` (L470 ชื่อไทยของสถานะงาน)
 

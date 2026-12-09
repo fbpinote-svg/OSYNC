@@ -118,6 +118,96 @@ Step '0a Apex  - no CPU-Z driver (EA Javelin denylist)' {
   if ($late.Count) { return "FAIL (already loaded before this step: $($late -join ', ') - Apex stays blocked on this boot)" }
 }
 
+# Game list of THIS boot (9 Dec 2026): the master's watcher rewrites Menu\data\games.json when games change; a client that is on
+# can then read a broken copy through the diskless game disk until it reboots (25 Nov: FiveM "Path null" x23 on 4 PCs). The list
+# as read now - the one the menu shows - is kept on the PC; Client-GameStart uses it when games.json does not read or lacks the card.
+Step '0d Menu  - keep this boot''s game list (GameStart)' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  $src = Join-Path $Menu 'data\games.json'
+  $dst = Join-Path $env:ProgramData 'OSYNC\games.boot.json'
+  $n = try { $j = Get-Content -LiteralPath $src -Raw -Encoding UTF8 | ConvertFrom-Json; @($j).Count } catch { return "FAIL (games.json does not read: $($_.Exception.Message))" }   # (5.1: variable first, else Count = 1)
+  if (-not (Test-Path -LiteralPath (Split-Path $dst))) { New-Item -ItemType Directory -Path (Split-Path $dst) -Force | Out-Null }
+  Copy-Item -LiteralPath $src -Destination $dst -Force
+  Write-Host "    $n games -> $dst"
+}
+
+# 3 Dec 2026 (the owner: "Steam - Fatal Error: Failed to load steamui.dll", some PCs, sometimes): 1q and 1r moved up here, right
+# after 0a. They used to run about 75-95 s after the boot task started; a customer who opened a game sooner (KORI08, 22, 23, 27,
+# 29 on 1-3 Dec: Steam -applaunch 73-96 s after it) got a Steam with no steam.cfg yet -> "Verifying installation... Extracting
+# package... Installing update" for about a minute, rewriting steamui.dll; a second click meanwhile = the steamui.dll error.
+# Steam on clients (18 Nov 2026): Steam re-installed itself at EVERY start on a client ("Updating Steam... Extracting package",
+# about a minute; its log: "Unable to read and verify install manifest ...steam_client_win64.installed") although the files a
+# client reads are byte-identical to the master's (SHA256 checked on KORI05) - Steam does not accept its install list on a PC
+# other than the one that wrote it. steam.cfg next to steam.exe = no self-update / repair on THIS client, Steam starts at once.
+# Written into this PC's own copy of the game disk only (diskless): the master's Steam keeps updating itself as before and
+# clients run its new version from their next boot. Settings ClientSteamNoUpdate: on = every client, off = none, or PC names.
+Step '1q Steam - start without self-update (steam.cfg)' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  $v = (Get-Setting 'ClientSteamNoUpdate' 'off').Trim()
+  if (-not ($v -match '^(?i)(on|yes|1|true)$' -or (@($v -split '[,; ]+') -contains $env:COMPUTERNAME))) { return "SKIP (ClientSteamNoUpdate=$v)" }
+  $cfg = "BootStrapperInhibitAll=enable`r`nBootStrapperForceSelfUpdate=disable`r`n"
+  $done = @()
+  $dirs = @(foreach ($d in (Get-SharedDrives).ToCharArray()) { "${d}:\Steam" }) + @(Join-Path $Root 'Launchers\Steam')
+  foreach ($sd in $dirs) {
+    if (-not (Test-Path -LiteralPath (Join-Path $sd 'steam.exe'))) { continue }
+    $f = Join-Path $sd 'steam.cfg'
+    $cur = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
+    if ($cur -ne $cfg) { [IO.File]::WriteAllText($f, $cfg, [Text.Encoding]::ASCII) }
+    $done += $f
+  }
+  if (-not $done.Count) { return 'SKIP (no Steam on the game disks)' }
+  Write-Host "    steam.cfg (no self-update on this PC): $($done -join ', ')"
+}
+# Steam accounts (18 Nov 2026, the owner): Steam on the game disk keeps the list of accounts signed in on the MASTER
+# (config\loginusers.vdf) and every client showed them in "Who's playing?". On a client that list is emptied at boot, in this
+# PC's own copy of the game disk only: customers get the normal sign-in, the master keeps its accounts. (The sign-in tokens
+# are not on the game disk - they live in the master's own AppData - so nobody could sign in with them anyway.)
+# Settings ClientClearLogins=off skips this too.
+Step '1r Steam - no master accounts in the sign-in list' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  if ((Get-Setting 'ClientClearLogins' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientClearLogins=off)' }
+  $done = @()
+  $dirs = @(foreach ($d in (Get-SharedDrives).ToCharArray()) { "${d}:\Steam" }) + @(Join-Path $Root 'Launchers\Steam')
+  foreach ($sd in $dirs) {
+    $f = Join-Path $sd 'config\loginusers.vdf'
+    if (-not (Test-Path -LiteralPath (Join-Path $sd 'steam.exe')) -or -not (Test-Path -LiteralPath $f)) { continue }
+    $n = ([regex]::Matches([IO.File]::ReadAllText($f), '"AccountName"')).Count
+    if ($n) { [IO.File]::WriteAllText($f, "`"users`"`n{`n}`n", (New-Object Text.UTF8Encoding($false))); $done += "$f ($n removed)" }
+  }
+  Write-Host "    $(if ($done.Count) { 'emptied: ' + ($done -join ', ') } else { 'no saved Steam accounts on this PC' })"
+}
+# Parsec host port per PC (3 Dec 2026, the owner: "Parsec ports must not clash - one per PC, in order"). Every Parsec host
+# starts at UDP 8000, so with 70 PCs behind one router UPnP / a forward can give 8000 to one PC only. Here each PC gets its own
+# start port from its IP like Sunshine: <net>.(offset+n) -> ParsecPortBase + n x 100 (default 10000: KORI18 = 11800, Parsec
+# then uses 11800 and up, inside the firewall's existing per-PC set 1NN95-1NN21). Written as network_server_start_port into
+# config.json of every user profile on this PC (Parsec "Per User" install, AppData\Roaming\Parsec) + Default (new users),
+# early in the boot, before anyone opens Parsec. Other Parsec settings in that file are kept. Settings ClientParsecPort=off skips.
+Step '1ga Parsec - host port per PC (no clash)' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  if ((Get-Setting 'ClientParsecPort' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientParsecPort=off)' }
+  $sp = Get-SunshinePlan
+  $ip = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -like "$($sp.Net).*" } | ForEach-Object IPAddress) | Select-Object -First 1
+  $n = if ($ip -match '\.(\d+)$') { [int]$Matches[1] - $sp.Offset } else { 0 }
+  if ($n -lt 1 -or $n -gt 99) { return "SKIP (IP $ip is not in the PC plan $($sp.Net).$($sp.Offset + 1)-$($sp.Offset + 99))" }
+  $base = 10000; [void][int]::TryParse((Get-Setting 'ParsecPortBase' '10000'), [ref]$base)
+  $port = $base + $n * 100
+  if ($port -lt 1024 -or $port -gt 65000) { return "FAIL (port $port out of range - check ParsecPortBase)" }
+  $done = @()
+  $profiles = @(Get-ChildItem 'C:\Users' -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin 'Public', 'All Users', 'Default User' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
+  foreach ($u in $profiles) {
+    $dir = Join-Path $u.FullName 'AppData\Roaming\Parsec'
+    $f = Join-Path $dir 'config.json'
+    $cfg = $null
+    if (Test-Path -LiteralPath $f) { try { $cfg = [IO.File]::ReadAllText($f) | ConvertFrom-Json } catch { $cfg = $null } }
+    if (-not $cfg) { $cfg = New-Object psobject }
+    $cfg | Add-Member -NotePropertyName 'network_server_start_port' -NotePropertyValue ([pscustomobject]@{ value = $port }) -Force
+    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    [IO.File]::WriteAllText($f, ($cfg | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
+    $done += $u.Name
+  }
+  $run = @(Get-Process -Name 'parsecd' -ErrorAction SilentlyContinue)
+  Write-Host "    IP $ip -> Parsec host start port $port (UDP $port and up) for: $($done -join ', ')$(if ($run.Count) { ' | parsecd already running - takes it at its next start' })"
+}
 # Sunshine 0JAYSHOP from the start of Windows (18 Nov 2026, the owner: "folded away, from when Windows loads - not on PCs that
 # already have Sunshine"): FIRST step of the boot setup. A PC with a Sunshine of its own (service / C:\Program Files\Sunshine,
 # C:\Sunshine, C:\Users\*\Sunshine) gets nothing. Any other PC: WebView2 first when it is missing (the panel needs it, else it
@@ -138,6 +228,34 @@ Step '0 Sunshine - 0JAYSHOP from the start of Windows (PCs without their own)' {
   $wv = ''; foreach ($sub in 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}') { $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($sub); if ($k) { $x = "$($k.GetValue('pv', ''))"; $k.Close(); if ($x -and $x -ne '0.0.0.0') { $wv = $x } } }
   if (-not $wv) { Write-Host '    WebView2 missing - installing it first (the Sunshine panel needs it)'; [void](Run-Script (Join-Path $ScriptsDir 'Client-Runtimes.ps1')) }
   Run-Script (Join-Path $ScriptsDir 'Client-Sunshine0J.ps1') @('-Service')
+}
+# 21 Nov 2026, the owner: the customer's microphone works only when the WHOLE Sunshine runs, not the streaming service alone.
+# Owner's choice: the service (SYSTEM) until Windows has logged on, then the full Sunshine as that user - for the shop's
+# Sunshine 0JAYSHOP and for a PC's own Sunshine alike (each its own folder, settings and ports). The task OSYNC-SunshineFull
+# (at logon, BUILTIN\Users, highest rights) runs System\Client\SunshineFull.vbs -> Client-SunshineFull.ps1: waits while a
+# customer streams, stops SunshineService for this session (back at the next boot), starts sunshine.exe as the user and keeps
+# it running. Settings ClientSunshineFull=on | off | PC names; not on for this PC = the task is removed.
+Step '0c Sunshine - full Sunshine at logon (microphone)' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  $v = (Get-Setting 'ClientSunshineFull' 'on').Trim()
+  $why = ''
+  if ($v -match '^(?i)(off|no|0|false)$') { $why = 'SKIP (ClientSunshineFull=off)' }
+  elseif ($v -notmatch '^(?i)(on|yes|1|true)$' -and @($v -split '[,;\s]+' | Where-Object { $_ -ieq $env:COMPUTERNAME }).Count -eq 0) { $why = "SKIP ($env:COMPUTERNAME not in ClientSunshineFull=$v)" }
+  if ($why) { Unregister-ScheduledTask -TaskName 'OSYNC-SunshineFull' -Confirm:$false -ErrorAction SilentlyContinue; return $why }
+  if (-not (Get-CimInstance Win32_Service -Filter "Name='SunshineService'" -ErrorAction SilentlyContinue)) { return 'SKIP (no SunshineService on this PC)' }
+  $vbs = Join-Path $ClientDir 'SunshineFull.vbs'
+  if (-not (Test-Path -LiteralPath $vbs)) { return 'FAIL: System\Client\SunshineFull.vbs is missing' }
+  $ta = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbs + '"')
+  $tt = New-ScheduledTaskTrigger -AtLogOn
+  $tp = New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Highest   # BUILTIN\Users: whoever logs on, elevated for an administrator (the shop account)
+  $ts = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew
+  Register-ScheduledTask -TaskName 'OSYNC-SunshineFull' -Action $ta -Trigger $tt -Principal $tp -Settings $ts -Force | Out-Null
+  Write-Host "    task OSYNC-SunshineFull: at logon -> wscript.exe `"$vbs`""
+  # at boot Windows may have logged on before this step: switch that session now (the script waits while someone streams)
+  if ($Boot -and @(Get-Process explorer -ErrorAction SilentlyContinue).Count) {
+    try { Start-ScheduledTask -TaskName 'OSYNC-SunshineFull' -ErrorAction Stop; Write-Host '    a user is logged on already - started for this session' } catch { Write-Host "    could not start it now: $($_.Exception.Message)" }
+  }
+  0
 }
 # FiveM servers' files to the master (18 Nov 2026): Client-FiveMShare.ps1 in the background (it notes FiveM's index now, before
 # FiveM can start, then hands new server files to the master whenever FiveM is closed). Settings ClientFiveMShare=on | off.
@@ -234,6 +352,16 @@ Step '1h GTA   - GTA V / FiveM graphics (shop file)' {
   if ((Get-Setting 'ClientGtaSettings' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientGtaSettings=off)' }
   if (-not (Test-Path -LiteralPath (Join-Path $SettingsDir 'gta5_settings.xml'))) { return 'SKIP (no Settings\gta5_settings.xml)' }
   Run-Script (Join-Path $ScriptsDir 'Client-GtaSettings.ps1')
+}
+# 21 Nov 2026 (the owner: FiveM's microphone on, the right headset / microphone from the start, microphone volume at the top,
+# push to talk): FiveM's voice settings in every profile's CitizenFX\fivem.cfg (Client-FiveMVoice.ps1 -Boot: Windows' default
+# devices). The FiveM card sets them again at every start, then with the customer's virtual microphone when they stream in
+# (Settings\game-start.json "voice"). Settings ClientFiveMVoice=on | off | PC names.
+Step '1y FiveM - voice chat ready (mic on, push to talk)' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  $v = (Get-Setting 'ClientFiveMVoice' 'on').Trim()
+  if (-not ($v -match '^(?i)(on|yes|1|true)$' -or (@($v -split '[,;\s]+') -contains $env:COMPUTERNAME))) { return "SKIP (ClientFiveMVoice=$v)" }
+  Run-Script (Join-Path $ScriptsDir 'Client-FiveMVoice.ps1') @('-Boot')
 }
 # saved game logins of every user (FiveM / Rockstar / Steam / Epic / EA / Riot / Ubisoft / Battle.net / Garena / HoYoPlay /
 # Discord) are deleted - a login saved into the image never reaches the customers. At boot nothing is closed (Riot starting
@@ -336,6 +464,17 @@ if ($Boot -and -not (Test-IsMaster)) {
     }
   }
 }
+# 21 Nov 2026 (the owner: "which screens can a customer's stream reach, which errors - collect everything, incl. the drivers,
+# no fixes yet"): Client-SunshineLog.ps1 follows the running Sunshine's log (the shop's Sunshine0J or the PC's own) for 24 h in
+# the background, READ ONLY, and sends a report 4 min after boot, 2 min into every stream, at its end and on errors
+# (master: ClientReports\Sunshine, OSYNC.bat Tools > 26). Settings ClientSunshineLog=on | off | PC names. Not on the Apex test PC.
+if ($Boot -and -not $ApexMinimal -and -not (Test-IsMaster)) {
+  $sl = (Get-Setting 'ClientSunshineLog' 'on').Trim()
+  if ($sl -match '^(?i)(on|yes|1|true)$' -or (@($sl -split '[,;\s]+') -contains $env:COMPUTERNAME)) {
+    Start-Process -FilePath powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $ScriptsDir 'Client-SunshineLog.ps1')`"", '-Watch', '-Minutes', '1440')
+    Write-Host '    Sunshine log watch started (24 h, read only): reports at boot+4 min, with every stream and on errors (ClientSunshineLog)'
+  }
+}
 # WO Mic Client (the agent's phone-mic button needs it) and VB-CABLE: installed silently only when missing (an image saved
 # with them = a quick check). Installers in Tools\WOMic and Tools\VBCABLE; Settings ClientMicDrivers=off skips this.
 Step '1f Mic   - WO Mic + VB-CABLE (only if missing)' {
@@ -364,6 +503,54 @@ Step '1g Parsec - Parsec app (only if missing)' {
   if (-not (Get-ChildItem -LiteralPath (Join-Path $ToolsDir 'Parsec') -Filter 'parsec-windows*.exe' -File -ErrorAction SilentlyContinue)) { return 'SKIP (no installer in Tools\Parsec)' }
   Run-Script (Join-Path $ScriptsDir 'Client-Parsec.ps1')
 }
+# StarDesk (28 Nov 2026, the owner: "add StarDesk to the game menu and open it as soon as a client boots"): remote desktop for
+# games (GearUP). Installed silently only when missing (Tools\StarDesk\StarDesk-Setup.exe, Client-StarDesk.ps1; the boot report
+# lists the devices its setup adds - virtual display / audio / input, ViGEmBus), then opened at every logon by the task
+# OSYNC-StarDeskStart -> System\Client\StarDesk.vbs /boot (never a 2nd copy). Nobody is signed in to StarDesk by this.
+# Settings ClientStarDesk=on | off | PC names; not on for this PC = the task is removed (StarDesk itself is left as it is).
+Step '1x StarDesk - installed + opened at logon' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  $v = (Get-Setting 'ClientStarDesk' 'off').Trim()
+  $why = ''
+  if (-not $v -or $v -match '^(?i)(off|no|0|false)$') { $why = "SKIP (ClientStarDesk=$v)" }
+  elseif ($v -notmatch '^(?i)(on|yes|1|true)$' -and @($v -split '[,;\s]+' | Where-Object { $_ -ieq $env:COMPUTERNAME }).Count -eq 0) { $why = "SKIP ($env:COMPUTERNAME not in ClientStarDesk=$v)" }
+  if ($why) { Unregister-ScheduledTask -TaskName 'OSYNC-StarDeskStart' -Confirm:$false -ErrorAction SilentlyContinue; return $why }
+  $vbs = Join-Path $ClientDir 'StarDesk.vbs'
+  if (-not (Test-Path -LiteralPath $vbs)) { return 'FAIL: System\Client\StarDesk.vbs is missing' }
+  $rc = Run-Script (Join-Path $ScriptsDir 'Client-StarDesk.ps1')   # 0 = StarDesk is on this PC, 1 = setup failed (the report says why)
+  $ta = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument ('"' + $vbs + '" /boot')
+  $tt = New-ScheduledTaskTrigger -AtLogOn
+  $tp = New-ScheduledTaskPrincipal -GroupId 'S-1-5-32-545' -RunLevel Highest   # BUILTIN\Users: whoever logs on (the shop account)
+  $ts = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew
+  Register-ScheduledTask -TaskName 'OSYNC-StarDeskStart' -Action $ta -Trigger $tt -Principal $tp -Settings $ts -Force | Out-Null
+  Write-Host "    task OSYNC-StarDeskStart: at logon -> wscript.exe `"$vbs`" /boot"
+  # at boot Windows may have logged on before this step: open it for that session now (it does nothing when StarDesk runs)
+  if ($Boot -and @(Get-Process explorer -ErrorAction SilentlyContinue).Count) {
+    try { Start-ScheduledTask -TaskName 'OSYNC-StarDeskStart' -ErrorAction Stop | Out-Null; Write-Host '    a user is logged on already - opened for this session' } catch { Write-Host "    could not open it now: $($_.Exception.Message)" }
+  }
+  $rc
+}
+# Links (30 Nov 2026, the owner's screenshot: StarDesk's sign-in on a client stopped at Windows' "Select an app to open this
+# 'https' link - Microsoft Edge (default) / Google Chrome New - Always / Just once"). Windows asks that once a browser is newly
+# registered after the default was chosen; on a diskless client every boot is "once". The Windows policy NoNewAppAlert=1
+# ("do not show the 'new application installed' notification", file types and protocols) turns the question off: a link opens
+# in this PC's default browser straight away. No browser is chosen or changed here.
+# Settings ClientLinkPrompt=off (default) = no question | on = Windows asks again (our policy value removed).
+Step '1z Links  - open in the default browser, no "Select an app"' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer'
+  if ((Get-Setting 'ClientLinkPrompt' 'off') -match '^(?i)(on|yes|1|true)$') {
+    Remove-ItemProperty -Path $key -Name 'NoNewAppAlert' -ErrorAction SilentlyContinue
+    return 'SKIP (ClientLinkPrompt=on - Windows asks which app)'
+  }
+  if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+  New-ItemProperty -Path $key -Name 'NoNewAppAlert' -PropertyType DWord -Value 1 -Force | Out-Null
+  $users = foreach ($sid in (Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' })) {
+    $p = (Get-ItemProperty "Registry::HKEY_USERS\$($sid.PSChildName)\SOFTWARE\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice" -ErrorAction SilentlyContinue).ProgId
+    if ($p) { $p }
+  }
+  Write-Host "    NoNewAppAlert=1 | https default now: $(if ($users) { ($users | Select-Object -Unique) -join ', ' } else { 'nobody logged on yet' })"
+}
 # Runtimes other programs need (18 Nov 2026): WebView2 installed silently only when missing (Tools\WebView2; e.g. the Sunshine
 # 0JAYSHOP panel asks for it), Node.js and Python from Tools\NodeJS / Tools\Python (machine PATH + registration, nothing
 # copied). Settings ClientWebView2 / ClientNodeJs / ClientPython = off skip a part.
@@ -377,47 +564,6 @@ Step '1p VDD   - virtual monitor 1920x1080 (only if missing)' {
   if (Test-IsMaster) { return 'SKIP (this is the master)' }
   if ((Get-Setting 'ClientVdd' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientVdd=off)' }
   Run-Script (Join-Path $ScriptsDir 'Client-Vdd.ps1')
-}
-# Steam on clients (18 Nov 2026): Steam re-installed itself at EVERY start on a client ("Updating Steam... Extracting package",
-# about a minute; its log: "Unable to read and verify install manifest ...steam_client_win64.installed") although the files a
-# client reads are byte-identical to the master's (SHA256 checked on KORI05) - Steam does not accept its install list on a PC
-# other than the one that wrote it. steam.cfg next to steam.exe = no self-update / repair on THIS client, Steam starts at once.
-# Written into this PC's own copy of the game disk only (diskless): the master's Steam keeps updating itself as before and
-# clients run its new version from their next boot. Settings ClientSteamNoUpdate: on = every client, off = none, or PC names.
-Step '1q Steam - start without self-update (steam.cfg)' {
-  if (Test-IsMaster) { return 'SKIP (this is the master)' }
-  $v = (Get-Setting 'ClientSteamNoUpdate' 'off').Trim()
-  if (-not ($v -match '^(?i)(on|yes|1|true)$' -or (@($v -split '[,; ]+') -contains $env:COMPUTERNAME))) { return "SKIP (ClientSteamNoUpdate=$v)" }
-  $cfg = "BootStrapperInhibitAll=enable`r`nBootStrapperForceSelfUpdate=disable`r`n"
-  $done = @()
-  $dirs = @(foreach ($d in (Get-SharedDrives).ToCharArray()) { "${d}:\Steam" }) + @(Join-Path $Root 'Launchers\Steam')
-  foreach ($sd in $dirs) {
-    if (-not (Test-Path -LiteralPath (Join-Path $sd 'steam.exe'))) { continue }
-    $f = Join-Path $sd 'steam.cfg'
-    $cur = if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { $null }
-    if ($cur -ne $cfg) { [IO.File]::WriteAllText($f, $cfg, [Text.Encoding]::ASCII) }
-    $done += $f
-  }
-  if (-not $done.Count) { return 'SKIP (no Steam on the game disks)' }
-  Write-Host "    steam.cfg (no self-update on this PC): $($done -join ', ')"
-}
-# Steam accounts (18 Nov 2026, the owner): Steam on the game disk keeps the list of accounts signed in on the MASTER
-# (config\loginusers.vdf) and every client showed them in "Who's playing?". On a client that list is emptied at boot, in this
-# PC's own copy of the game disk only: customers get the normal sign-in, the master keeps its accounts. (The sign-in tokens
-# are not on the game disk - they live in the master's own AppData - so nobody could sign in with them anyway.)
-# Settings ClientClearLogins=off skips this too.
-Step '1r Steam - no master accounts in the sign-in list' {
-  if (Test-IsMaster) { return 'SKIP (this is the master)' }
-  if ((Get-Setting 'ClientClearLogins' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientClearLogins=off)' }
-  $done = @()
-  $dirs = @(foreach ($d in (Get-SharedDrives).ToCharArray()) { "${d}:\Steam" }) + @(Join-Path $Root 'Launchers\Steam')
-  foreach ($sd in $dirs) {
-    $f = Join-Path $sd 'config\loginusers.vdf'
-    if (-not (Test-Path -LiteralPath (Join-Path $sd 'steam.exe')) -or -not (Test-Path -LiteralPath $f)) { continue }
-    $n = ([regex]::Matches([IO.File]::ReadAllText($f), '"AccountName"')).Count
-    if ($n) { [IO.File]::WriteAllText($f, "`"users`"`n{`n}`n", (New-Object Text.UTF8Encoding($false))); $done += "$f ($n removed)" }
-  }
-  Write-Host "    $(if ($done.Count) { 'emptied: ' + ($done -join ', ') } else { 'no saved Steam accounts on this PC' })"
 }
 # Steam Client Service (18 Nov 2026, the owner: "press PLAY in Steam and nothing happens, nothing pops up" on almost every
 # Steam game): Steam runs games' first-run setup and anti-cheat through its service. The master and most clients have it
@@ -456,7 +602,10 @@ Step '1v Battle.net - Update Agent (Battle.net, Overwatch on Steam)' {
   $dst = Join-Path $env:ProgramData 'Battle.net\Agent'
   & robocopy.exe $src $dst /E /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null
   $rc = $LASTEXITCODE
-  if ($rc -ge 8) { return "FAIL (copy to $dst, robocopy $rc)" }
+  # 9 Dec 2026: robocopy 9 (a file not copied) on KORI07 / KORI21 in 8 of ~840 boots, OK again on their next boot - one more
+  # try a little later before calling it a failure (a file still being read from the game disk / in use)
+  if ($rc -ge 8) { Start-Sleep -Seconds 10; & robocopy.exe $src $dst /E /R:3 /W:3 /NP /NFL /NDL /NJH /NJS | Out-Null; $rc = $LASTEXITCODE }
+  if ($rc -ge 8) { return "FAIL (copy to $dst, robocopy $rc - twice)" }
   $ver = (Get-ChildItem -LiteralPath $dst -Directory -Filter 'Agent.*' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1).Name
   Write-Host "    Battle.net Update Agent $ver -> $dst ($(if ($rc -eq 0) { 'already there' } else { 'copied' }))"
 }
@@ -507,7 +656,10 @@ Step '1w BlueStacks - Android emulator from the game disk' {
   if ((Get-Setting 'ClientBlueStacks' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientBlueStacks=off)' }
   if (-not (Test-Path -LiteralPath (Join-Path $DataDir 'BlueStacks\bluestacks.reg'))) { return 'SKIP (not moved to a game disk yet: OSYNC.bat > 7 > 25 on the master)' }
   Run-Script (Join-Path $ScriptsDir 'Client-BlueStacks.ps1')
-}Step '2 Steam - first-run setup of every game' {
+}
+# 9 Dec 2026: this step was glued to the end of 1w ("}Step" on one line, commit 316de5b of 20 Nov) - PowerShell then read
+# it as extra words for 1w and step 2 did not run on any client from 20 Nov to 9 Dec (8-26 s, OK in all 44 boots before)
+Step '2 Steam - first-run setup of every game' {
   Run-Script (Join-Path $ScriptsDir 'Client-Steam-FirstRun.ps1') $(if ($Boot) { @('-SkipFailed') } else { @() })
 }
 Step '3 EA    - EA app, games, EA AntiCheat' {

@@ -16,7 +16,7 @@ if (-not (Test-Path -LiteralPath $srcMan)) {
 }
 & robocopy.exe $srcMan (Join-Path $dst 'Manifests') *.item /MIR /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "copy failed ($LASTEXITCODE)" }
-if (Test-Path -LiteralPath $srcDat) { Copy-Item -LiteralPath $srcDat -Destination $dst -Force }
+if (Test-Path -LiteralPath $srcDat) { $dDat = Join-Path $dst (Split-Path -Leaf $srcDat); if (-not (Test-Path -LiteralPath $dDat) -or (Get-FileHash -LiteralPath $srcDat).Hash -ne (Get-FileHash -LiteralPath $dDat).Hash) { Copy-Item -LiteralPath $srcDat -Destination $dst -Force } }   # 21 Nov 2026: only when it changed (a client booting during a rewrite reads half a file)
 else { Remove-Item -LiteralPath (Join-Path $dst 'LauncherInstalled.dat') -Force -ErrorAction SilentlyContinue; 'no LauncherInstalled.dat yet (no Epic game installed)' }
 $shared = Get-SharedDrives
 foreach ($f in Get-ChildItem (Join-Path $dst 'Manifests') -Filter *.item) {

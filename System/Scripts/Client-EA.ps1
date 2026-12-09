@@ -46,6 +46,8 @@ if ($DryRun) { Say "would import $regFile, set service -> $svcPath, shortcuts, a
 # reg.exe prints its success message on stderr, which Windows PowerShell 5.1 turns into a
 # terminating error under -ErrorAction Stop; run it as a process and check the exit code instead.
 $p = Start-Process -FilePath reg.exe -ArgumentList ('import "' + $regFile + '"') -Wait -PassThru -WindowStyle Hidden
+# 21 Nov 2026: once more after 10 s (a client that booted while the master rewrote the file read half of it)
+if ($p.ExitCode -ne 0) { Say "reg import failed ($($p.ExitCode)) - trying again in 10 s"; Start-Sleep -Seconds 10; $p = Start-Process -FilePath reg.exe -ArgumentList ('import "' + $regFile + '"') -Wait -PassThru -WindowStyle Hidden }
 if ($p.ExitCode -ne 0) { throw "reg import failed ($($p.ExitCode))" }
 Say 'registry imported'
 
@@ -92,8 +94,16 @@ if ($Autostart -or $hadAutostart) {
 # 5) EA AntiCheat (Apex / Battlefield cannot start without it on this PC)
 & (Join-Path $PSScriptRoot 'Client-EA-AntiCheat.ps1')
 
-# 6) check
-Start-Service EABackgroundService
+# 6) check (9 Dec 2026: 37 of ~1040 boots on 7 PCs since 4 Dec ended "FAIL (exit 1)" here - "Cannot start service
+#    EABackgroundService" while the EA app, started at logon, was starting or stopping the same service. The service is
+#    Manual and the EA app starts it itself, so a busy service is waited for and retried, and a last refusal is only reported)
+for ($i = 1; $i -le 4; $i++) {
+    $s = Get-Service EABackgroundService -ErrorAction SilentlyContinue
+    if (-not $s -or $s.Status -eq 'Running') { break }
+    if ("$($s.Status)" -like '*Pending') { Start-Sleep -Seconds 3; continue }
+    try { Start-Service EABackgroundService -ErrorAction Stop; break }
+    catch { if ($i -eq 4) { Say "EABackgroundService did not start now ($($_.Exception.Message.Trim())) - the EA app starts it when it opens" } else { Start-Sleep -Seconds 3 } }
+}
 Start-Sleep -Seconds 2
 $svc = Get-CimInstance Win32_Service -Filter "Name='EABackgroundService'"
 Say ("EABackgroundService: {0}  {1}" -f $svc.State, $svc.PathName)
