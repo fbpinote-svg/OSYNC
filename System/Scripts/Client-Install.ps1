@@ -600,11 +600,15 @@ Step '1v Battle.net - Update Agent (Battle.net, Overwatch on Steam)' {
   $src = Join-Path $DataDir 'BattleNet\Agent'
   if (-not (Test-Path -LiteralPath (Join-Path $src 'Agent.exe'))) { return 'SKIP (no System\Data\BattleNet\Agent yet: OSYNC.bat > 1 on the master first)' }
   $dst = Join-Path $env:ProgramData 'Battle.net\Agent'
-  & robocopy.exe $src $dst /E /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null
+  # 11 Dec 2026: the 1v failures were all "ERROR 1393 ... disk structure is corrupted" on data\cache\summary--NNN (KORI01,
+  # KORI15): the master's Agent rewrites that download cache all day (90 files in 48 h) and the watcher copies it to the
+  # game disk while clients run. The Agent makes its own cache, so it is not copied (Master-Snapshot-BattleNet skips it too).
+  $xd = Join-Path $src 'data\cache'
+  & robocopy.exe $src $dst /E /XD $xd /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null
   $rc = $LASTEXITCODE
   # 9 Dec 2026: robocopy 9 (a file not copied) on KORI07 / KORI21 in 8 of ~840 boots, OK again on their next boot - one more
   # try a little later before calling it a failure (a file still being read from the game disk / in use)
-  if ($rc -ge 8) { Start-Sleep -Seconds 10; $out = @(& robocopy.exe $src $dst /E /R:3 /W:3 /NP /NFL /NDL /NJH /NJS); $rc = $LASTEXITCODE }
+  if ($rc -ge 8) { Start-Sleep -Seconds 10; $out = @(& robocopy.exe $src $dst /E /XD $xd /R:3 /W:3 /NP /NFL /NDL /NJH /NJS); $rc = $LASTEXITCODE }
   # 9 Dec 2026 (evening): still "robocopy 8 - twice" on KORI21 (same boots as 4 EAC exit 1) - log which file and why
   if ($rc -ge 8) { $out | Where-Object { "$_".Trim() } | Select-Object -First 6 | ForEach-Object { Write-Host "    $("$_".Trim())" }; return "FAIL (copy to $dst, robocopy $rc - twice)" }
   $ver = (Get-ChildItem -LiteralPath $dst -Directory -Filter 'Agent.*' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1).Name

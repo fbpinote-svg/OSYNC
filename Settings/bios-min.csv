@@ -28,3 +28,7 @@ ASRock,B460M Pro4,-,1.63,https://www.asrock.com/mb/Intel/B460M%20Pro4/index.asp,
 ASRock,Z490 Phantom Gaming 4,-,1.55,https://pg.asrock.com/mb/Intel/Z490%20Phantom%20Gaming%204/index.asp,2026-12-10,Intel 400 ไม่อยู่ในประกาศ ASRock (ไม่มี BIOS แก้) - ถ้ายังติด VAN:RESTRICTION ให้เปิด VT-d / Secure Boot
 ASRock,B450M Steel Legend,-,10.70,https://www.asrock.com/mb/amd/B450M%20Steel%20Legend/bios1.html,2026-12-10,AMD ไม่อยู่ในประกาศ ASRock - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
 MSI,Z490 PLUS (MS-7C98),-,1.A2,https://www.msi.com/Motherboard/Z490-PLUS/support,2026-12-10,ชิปเซ็ต Intel 400 ไม่อยู่ในประกาศ MSI (มีแค่ Intel 600 / 700) - ถ้ายังติด VAN:RESTRICTION ให้ดู VT-d / Secure Boot / TPM
+MSI,PRO B760M-P (MS-7E02),,,https://csr.msi.com/global/product-security-advisories,2026-12-11,Intel 700 อยู่ในประกาศ MSI · ยังหาเวอร์ชันที่แก้ไม่ได้ (เว็บ MSI ไม่ให้เปิดอัตโนมัติ) - เปิดหน้า BIOS ของรุ่นนี้ที่ msi.com แล้วแฟลชตัวล่าสุด
+Gigabyte,A520M K V2,-,,https://www.gigabyte.com/Support/Security?type=1,2026-12-11,AMD 500 ไม่อยู่ในประกาศ Gigabyte (มีแค่ AMD 600 / 800) - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
+Gigabyte,B450 AORUS ELITE,-,,https://www.gigabyte.com/Support/Security?type=1,2026-12-11,AMD 400 ไม่อยู่ในประกาศ Gigabyte - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
+Gigabyte,Z490 UD,-,,https://www.gigabyte.com/Support/Security?type=1,2026-12-11,Intel 400 ไม่อยู่ในประกาศ Gigabyte (มีแค่ Intel 600-800) - ถ้ายังติด VAN:RESTRICTION ให้เปิด VT-d / Secure Boot

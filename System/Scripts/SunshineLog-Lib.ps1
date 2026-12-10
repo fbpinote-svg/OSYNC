@@ -2,7 +2,19 @@
 # /sunshine-report -> C:\ProgramData\OSYNC\ClientReports\Sunshine\<ip>-<time>.txt). Used by Tool-SunshineLogs.ps1 (OSYNC.bat
 # Tools > 26) and the admin console's "client PCs" page (Console-Server.ps1). Dot-source it; it changes nothing.
 # harmless Sunshine "Error" lines (same list as $SunBenign in SunshineClient-Lib.ps1, which the master does not load)
-$SunBenignMaster = 'HDR state cannot be changed|AMF: CreateComponent failed for codec 2|Failed to verify token membership for administrative access|Web UI: \[[^\]]+\] -- denied|nvprefs: NvAPI_DRS_CreateSession\(\) failed'
+# 11 Dec 2026: + "nvprefs: NvAPI error: NVAPI_API_NOT_INITIALIZED" (23 streams on 5 PCs - KORI17 has an AMD card: no NVIDIA driver
+# profile to set, the stream used AMF and ran)
+$SunBenignMaster = 'HDR state cannot be changed|AMF: CreateComponent failed for codec 2|Failed to verify token membership for administrative access|Web UI: \[[^\]]+\] -- denied|nvprefs: NvAPI_DRS_CreateSession\(\) failed|nvprefs: NvAPI error'
+# 11 Dec 2026: "Failed to create display for \\.\DISPLAYn" comes 1-2 times while the ZakoVDD screen is being made, then the stream
+# starts on it (36 of 36 such streams in 48 h had a hardware encoder; KORI07 01:27-02:55). Counted only when the stream then
+# fell back to software encoding (KORI27 11 Dec 01:06: libx264, 85 errors) - see Test-SunStreamBad
+$SunVddRetryMaster = 'Failed to create display for'
+function Test-SunStreamBad($s) {
+  $e = "$($s.last_error)"
+  if ([int]$s.errors -le 0 -or $e -match $SunBenignMaster -or $e -match $SunMinorMaster) { return $false }
+  if ($e -match $SunVddRetryMaster -and "$($s.encoder)" -and "$($s.encoder)" -notmatch 'libx26|\[software\]') { return $false }
+  $true
+}
 # known and minor: the virtual screen keeps 1920x1080 when the customer's device asks another size - the stream goes on
 $SunMinorMaster = 'Failed to configure display: Failed to set new display modes'
 function Get-SunshineReportDir { if ($env:OSYNC_SUNSHINE_REPORTS) { return $env:OSYNC_SUNSHINE_REPORTS }; Join-Path $env:ProgramData 'OSYNC\ClientReports\Sunshine' }   # env: tests
@@ -67,8 +79,9 @@ function Get-SunshinePcSummary([int]$Hours = 24) {
     $last = $g.Group[0]; $st = @(Get-SunshineStreams $g.Group)
     # 9 Dec 2026: reports written before the client learnt $SunBenign still count those harmless lines - a stream / the outside
     # part whose LAST error is one of them is not counted here either
-    $outErr = @($g.Group | Where-Object { $_.outside -and [int]$_.outside.errors -gt 0 -and "$($_.outside.last_error)" -notmatch $SunBenignMaster -and "$($_.outside.last_error)" -notmatch $SunMinorMaster } | Select-Object -First 1)
-    $bad = @($st | Where-Object { $_.errors -gt 0 -and "$($_.last_error)" -notmatch $SunBenignMaster -and "$($_.last_error)" -notmatch $SunMinorMaster })
+    # (outside a stream the ZakoVDD retry comes just before the stream starts - the stream itself shows a software fallback)
+    $outErr = @($g.Group | Where-Object { $_.outside -and [int]$_.outside.errors -gt 0 -and "$($_.outside.last_error)" -notmatch $SunBenignMaster -and "$($_.outside.last_error)" -notmatch $SunMinorMaster -and "$($_.outside.last_error)" -notmatch $SunVddRetryMaster } | Select-Object -First 1)
+    $bad = @($st | Where-Object { Test-SunStreamBad $_ })
     $minor = @($st | Where-Object { $_.errors -gt 0 -and "$($_.last_error)" -match $SunMinorMaster }).Count
     [pscustomobject]@{ pc = $g.Name; ip = $last.ip; reportAt = $last.at; phase = $last.phase; sunshine = $last.sunshine
       streams = $st.Count; streamsWithErrors = $bad.Count
