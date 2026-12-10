@@ -22,6 +22,7 @@ param([int]$Port = 0, [switch]$Register, [switch]$Unregister, [switch]$AllowStop
 . (Join-Path $PSScriptRoot 'Http-Lib.ps1')
 . (Join-Path $PSScriptRoot 'Online-Library.ps1')
 . (Join-Path $PSScriptRoot 'SunshineLog-Lib.ps1')   # 21 Nov 2026: the clients' Sunshine reports (client PCs page)
+. (Join-Path $PSScriptRoot 'Bios-Lib.ps1')          # 10 Dec 2026: BIOS new enough for Riot Vanguard (page "BIOS")
 if (-not $Port) { $Port = [int](Get-Setting 'ConsolePort' '4666') }
 $TaskName = 'OSYNC-Console'
 $WebDir = Join-Path $SystemDir 'Console'
@@ -436,6 +437,7 @@ $handler = {
         return (New-FileResponse $f)
       }
       '^/api/status$' { return (New-JsonResponse (Get-ConsoleStatus)) }
+      '^/api/bios$' { return (New-JsonResponse ([ordered]@{ ok = $true; list = @(Get-BiosStatus); minFile = $BiosMinFile; models = @(Get-BiosMinRows) })) }
       '^/api/games$' { return (New-JsonResponse @{ ok = $true; games = (Get-ConsoleGames); cats = (Get-Cats) }) }
       '^/api/game$' {
         if ($req.Method -ne 'POST') { return (New-ErrorResponse 405 'POST') }

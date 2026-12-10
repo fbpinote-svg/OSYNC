@@ -37,6 +37,7 @@
   th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
   th { color:var(--muted); font-weight:500; font-size:12px; }
   .muted { color:var(--muted); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  a { color:var(--accent); } a:hover { text-decoration:none; }   /* 10 Dec 2026: default blue was hard to read on the dark page */
   .box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
   .prog { height:8px; background:#0b0d12; border-radius:6px; overflow:hidden; min-width:140px; } .prog i { display:block; height:100%; background:var(--accent); }
   pre { background:#0b0d12; border:1px solid var(--line); border-radius:8px; padding:10px; max-height:320px; overflow:auto; font-size:12px; white-space:pre-wrap; }
@@ -87,6 +88,7 @@
   <nav>
     <button data-page="home" class="on">หน้าหลัก</button>
     <button data-page="clients">เครื่องลูก</button>
+    <button data-page="bios">BIOS / VALORANT</button>
     <button data-page="games">เกมในเมนู</button>
     <button data-page="settings">ตั้งค่า</button>
     <button data-page="advanced">ขั้นสูง</button>
@@ -107,6 +109,17 @@
     <div class="bar"><input type="text" id="cq" placeholder="ค้นหาเครื่อง เช่น KORI12" style="min-width:200px"><label class="muted"><input type="checkbox" id="cfail"> เฉพาะเครื่องที่มีปัญหา</label><span class="muted" id="ccount"></span><button class="b" style="margin-left:auto" onclick="loadClients()">ตรวจใหม่</button></div>
     <table><thead><tr><th>เครื่อง</th><th>เปิดเครื่องล่าสุด</th><th>สถานะ</th><th>Sunshine</th><th>FiveM</th><th></th></tr></thead><tbody id="cl"><tr><td colspan="6" class="loading">กำลังโหลด...</td></tr></tbody></table>
     <p class="muted">ข้อมูลมาจากรายงานที่เครื่องลูกส่งมาเองหลังเปิดเครื่อง (และหลังเปิด Steam / FiveM / VALORANT) · เครื่องที่ปิดอยู่จะแสดงข้อมูลรอบล่าสุดที่เปิด</p>
+  </section>
+
+  <!-- 10 Dec 2026: VALORANT "VAN:RESTRICTION" - Riot Vanguard asks for a motherboard BIOS update (Bios-Lib.ps1) -->
+  <section id="bios">
+    <div class="box"><h2>BIOS ขั้นต่ำสำหรับ VALORANT (Riot Vanguard)</h2>
+      <p class="muted" style="margin:0">Vanguard ขึ้น <b>VAN:RESTRICTION</b> กับบางไอดี (ส่วนมากแรงค์สูง) ถ้า BIOS เก่ากว่าเวอร์ชันที่แก้ช่องโหว่ DMA / IOMMU (ASUS, Gigabyte, MSI, ASRock) หรือ IOMMU / Secure Boot / TPM / Memory integrity ปิดอยู่ · ต้องอัปเดต BIOS ที่ตัวเครื่องเอง (diskless อัปเดตแทนไม่ได้) · ตารางเวอร์ชันขั้นต่ำอยู่ที่ <code id="bios-file"></code></p>
+      <div id="bios-sum" style="margin-top:10px"></div></div>
+    <div class="box"><h2>แยกตามรุ่นเมนบอร์ด</h2><table><thead><tr><th>รุ่น</th><th>เครื่อง</th><th>BIOS ที่ใช้อยู่</th><th>ขั้นต่ำ</th><th>ล่าสุด</th><th>ต้องอัปเดต</th></tr></thead><tbody id="bios-models"><tr><td colspan="6" class="loading">กำลังโหลด...</td></tr></tbody></table></div>
+    <div class="bar"><input type="text" id="bq" placeholder="ค้นหาเครื่อง / รุ่นบอร์ด" style="min-width:200px"><label class="muted"><input type="checkbox" id="bneed"> เฉพาะเครื่องที่ต้องอัปเดต / ต้องตรวจเอง</label><button class="b" style="margin-left:auto" onclick="loadBios()">ตรวจใหม่</button></div>
+    <table><thead><tr><th>เครื่อง</th><th>เมนบอร์ด</th><th>BIOS</th><th>ผล</th><th>เงื่อนไขอื่นของ Vanguard</th><th>Windows</th></tr></thead><tbody id="bios-pcs"><tr><td colspan="6" class="loading">กำลังโหลด...</td></tr></tbody></table>
+    <p class="muted">ข้อมูลมาจากรายงานตอนเปิดเครื่องของเครื่องลูก (เริ่มส่ง 10 ธ.ค. 2026) · เครื่องที่ยังไม่รีบูตหลังจากนั้นจะยังไม่อยู่ในตาราง</p>
   </section>
 
   <section id="settings">
@@ -207,7 +220,7 @@ function showList(l) { if (l && l.log && $('#ulog')) $('#ulog').textContent = l.
 function modal(title, text) { $('#rep-t').textContent = title; $('#rep-x').textContent = text; $('#rep').classList.add('on'); }
 
 // ---------- pages ----------
-const PAGES = { home: () => loadHome(), clients: () => loadClients(), games: () => loadGames(), settings: () => { loadSettings(); loadShop(); }, advanced: () => openSub('adv-drives') };
+const PAGES = { home: () => loadHome(), clients: () => loadClients(), bios: () => loadBios(), games: () => loadGames(), settings: () => { loadSettings(); loadShop(); }, advanced: () => openSub('adv-drives') };
 function openPage(p) {
   document.querySelectorAll('nav button[data-page]').forEach(x => x.classList.toggle('on', x.dataset.page === p));
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('on', s.id === p));
@@ -324,6 +337,49 @@ function drawClients() {
   }).join('') || '<tr><td colspan="6" class="muted">ไม่มี</td></tr>';
 }
 ['#cq', '#cfail'].forEach(s => $(s).addEventListener('input', drawClients));
+
+// ---------- 10 Dec 2026: BIOS new enough for Riot Vanguard (VALORANT "VAN:RESTRICTION") - /api/bios (Bios-Lib.ps1) ----------
+let BIOS = [];
+const BSTATE = { update: ['bad', 'ต้องอัปเดต BIOS'], ok: ['ok', 'ผ่าน'], notAffected: ['ok', 'รุ่นนี้ไม่อยู่ในประกาศ'], unknown: ['warn', 'ต้องตรวจเอง'] };
+function biosFlags(b) {
+  const f = (v, good) => !v || /^(unknown|none)/.test(v) ? '<span class="muted">' + esc(v || '-') + '</span>' : good.test(v) ? '<span class="ok">' + esc(v) + '</span>' : '<span class="bad">' + esc(v) + '</span>';
+  // what Riot Vanguard checks on restricted accounts (support.riotgames.com "VAN: RESTRICTION"): IOMMU, Secure Boot, TPM 2.0
+  // (firmware TPM), memory integrity (HVCI); Windows 10 Ascendant+ needs TPM + Secure Boot from 11 Dec 2026 (patch 13.11)
+  return 'IOMMU ' + f(b.iommu, /^on/) + ' · Secure Boot ' + f(b.secureBoot, /^on/) + ' · TPM ' + f((b.tpm || '').replace(/ enabled.*/, ''), /^2\.0/) + (b.ftpm ? ' <span class="muted">(' + esc(b.ftpm === 'firmware' ? 'fTPM' : b.ftpm) + ')</span>' : '') +
+    ' · Memory integrity ' + f(b.hvci, /^on/) + (b.dma ? ' · <span class="muted">Kernel DMA ' + esc(b.dma) + '</span>' : '');
+}
+async function loadBios() {
+  $('#bios-pcs').innerHTML = '<tr><td colspan="6" class="loading">กำลังโหลด...</td></tr>';
+  let j; try { j = await api('/api/bios'); } catch (e) { toast('โหลดข้อมูล BIOS ไม่ได้: ' + e.message, true); return; }
+  BIOS = j.list || []; $('#bios-file').textContent = j.minFile || '';
+  const cnt = s => BIOS.filter(b => b.state === s).length, off = k => BIOS.filter(b => /^(off|not)/.test(b[k] || '')).length;
+  const iommuOff = off('iommu'), sbOff = off('secureBoot'), hvciOff = off('hvci');
+  $('#bios-sum').innerHTML = !BIOS.length ? '<span class="muted">ยังไม่มีเครื่องไหนส่งข้อมูล BIOS มา - จะมาเองหลังเครื่องลูกรีบูต</span>' :
+    '<span class="chip bad">ต้องอัปเดต BIOS · ' + cnt('update') + ' เครื่อง</span><span class="chip">ต้องตรวจเอง · ' + cnt('unknown') + '</span><span class="chip">ผ่าน · ' + (cnt('ok') + cnt('notAffected')) + '</span>' +
+    (iommuOff ? '<span class="chip bad">IOMMU ปิด · ' + iommuOff + ' เครื่อง (เปิด VT-d / IOMMU ใน BIOS)</span>' : '') +
+    (sbOff ? '<span class="chip bad">Secure Boot ปิด · ' + sbOff + ' เครื่อง (ตั้งแต่ 11 ธ.ค. 2026 Windows 10 แรงค์ Ascendant ขึ้นไปต้องเปิด)</span>' : '') +
+    (hvciOff ? '<span class="chip">Memory integrity ปิด · ' + hvciOff + ' เครื่อง (บางไอดีถูกบังคับ: VAN:RESTRICTION:5)</span>' : '');
+  const groups = {};
+  BIOS.forEach(b => { const k = b.vendor + ' ' + b.board; (groups[k] = groups[k] || []).push(b); });
+  $('#bios-models').innerHTML = Object.keys(groups).sort().map(k => {
+    const g = groups[k], bios = {}; g.forEach(b => bios[b.bios] = (bios[b.bios] || 0) + 1);
+    const need = g.filter(b => b.state === 'update').length, s = g[0];
+    return '<tr><td><b>' + esc(k) + '</b>' + (s.source ? ' <a href="' + esc(s.source) + '" target="_blank" rel="noopener">หน้าดาวน์โหลด</a>' : '') + '</td><td>' + g.length + '</td><td>' + Object.entries(bios).map(([v, c]) => esc(v) + ' ×' + c).join(', ') +
+      '</td><td>' + esc(s.min || '?') + '</td><td>' + esc(s.latest || '') + '</td><td>' + (need ? '<span class="bad">' + need + ' เครื่อง</span>' : s.state === 'unknown' ? '<span class="muted">ตรวจเอง</span>' : '<span class="ok">-</span>') + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">ไม่มี</td></tr>';
+  drawBios();
+}
+function drawBios() {
+  const q = $('#bq').value.trim().toLowerCase(), only = $('#bneed').checked;
+  const list = BIOS.filter(b => (!q || (b.pc + ' ' + b.board + ' ' + b.vendor).toLowerCase().includes(q)) && (!only || b.state === 'update' || b.state === 'unknown'));
+  $('#bios-pcs').innerHTML = list.map(b => {
+    const st = BSTATE[b.state] || ['muted', b.state];
+    return '<tr><td><b>' + esc(b.pc) + '</b><div class="muted" style="font-size:12px">' + esc(b.at.slice(5)) + '</div></td><td>' + esc(b.vendor + ' ' + b.board) + (b.system && !/System Product Name|To be filled/i.test(b.system) ? '<div class="muted" style="font-size:12px">' + esc(b.system) + '</div>' : '') +
+      '</td><td>' + esc(b.bios) + ' <span class="muted">(' + esc(b.biosDate) + ')</span></td><td><span class="' + st[0] + '">' + st[1] + '</span>' + (b.why ? '<div class="muted" style="font-size:12px">' + esc(b.why) + '</div>' : '') +
+      '</td><td style="font-size:12px">' + biosFlags(b) + '</td><td style="font-size:12px">' + esc((b.windows || '').replace('Microsoft Windows ', '')) + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">ไม่มี</td></tr>';
+}
+['#bq', '#bneed'].forEach(s => $(s).addEventListener('input', drawBios));
 async function showReport(ip, pc, kind) { try { const r = await api('/api/client?ip=' + encodeURIComponent(ip) + (kind ? '&kind=' + kind : '')); modal(pc + (kind === 'sunshine' ? ' · รายงาน Sunshine ล่าสุด ' : ' · รายงานล่าสุด ') + r.at, r.text); } catch (e) { toast(kind === 'sunshine' && /no report/.test(e.message) ? 'ยังไม่มีรายงาน Sunshine จากเครื่องนี้' : e.message, true); } }
 
 // ---------- settings: plain names ----------
