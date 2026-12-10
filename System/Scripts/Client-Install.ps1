@@ -624,7 +624,8 @@ Step '1s WinRAR - archives (only if missing)' {
 # Rockstar Games Launcher (18 Nov 2026): FiveM and GTA V (Steam) start it, and say "2. Rockstar Games Launcher could not be found!"
 # when Windows does not know where it is. It lives on the game disk (Launchers\Rockstar since step B, 17 Nov), but the client
 # image still has the old place: registry InstallFolder + the "Rockstar Service" (RockstarService.exe) are pointed at the game
-# disk here, the same as on the master. Settings ClientRockstar=off skips this.
+# disk here, the same as on the master. 11 Dec 2026: + the junction C:\Program Files\Rockstar Games\Launcher and the clock
+# (from the owner's "Fix FiveM" script, see the end). Settings ClientRockstar=off skips this.
 Step '1t Rockstar - launcher on the game disk (FiveM / GTA V)' {
   if (Test-IsMaster) { return 'SKIP (this is the master)' }
   if ((Get-Setting 'ClientRockstar' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientRockstar=off)' }
@@ -652,6 +653,37 @@ Step '1t Rockstar - launcher on the game disk (FiveM / GTA V)' {
     }
   }
   Write-Host "    Rockstar Games Launcher $ver : $dir (was: $(if ($old) { $old } else { 'not registered' })); $svcMsg"
+  # 11 Dec 2026, from the owner's "Fix FiveM" script (the parts the shop did not have yet): the launcher's usual folder
+  # C:\Program Files\Rockstar Games\Launcher is a junction to the game disk (what looks only there finds it too; an old real
+  # folder there is renamed, gone at the reboot anyway), and Windows' clock is set from the internet (a wrong clock = the
+  # Rockstar / FiveM sign-in fails). The rest of that script is 1i (sign-ins) or not needed here (FiveM finds GTA V through
+  # CitizenFX.ini on the game disk); the FiveM servers' files (server-cache*) are never touched.
+  $link = Join-Path $env:ProgramFiles 'Rockstar Games\Launcher'
+  $li = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+  if ($li -and $li.LinkType -eq 'Junction' -and ("$($li.Target)".TrimEnd('\') -ieq $dir)) { $jMsg = 'junction OK' }
+  else {
+    $was = if (-not $li) { '' } elseif ($li.LinkType) { " (was a link to $($li.Target))" } else { ' (was a folder, renamed)' }
+    try {
+      if ($li -and $li.LinkType) { [IO.Directory]::Delete($link, $false) }   # a link to elsewhere: only the link goes, not its target
+      elseif ($li) { Rename-Item -LiteralPath $link -NewName ('Launcher.old-' + (Get-Date -Format 'yyyyMMdd-HHmmss')) -ErrorAction Stop }
+      New-Item -ItemType Directory -Force -Path (Split-Path $link) | Out-Null
+      New-Item -ItemType Junction -Path $link -Target $dir -ErrorAction Stop | Out-Null
+      $jMsg = "junction $link -> $dir$was"
+    } catch { $jMsg = "junction FAILED: $($_.Exception.Message)" }
+  }
+  $tMsg = ''
+  try {
+    if ((Get-Service w32time -ErrorAction Stop).Status -ne 'Running') { Start-Service w32time -ErrorAction Stop }
+    $w32 = Join-Path $env:SystemRoot 'System32\w32tm.exe'
+    foreach ($try in 1, 2) {   # just started, the time service may have no source yet: once more after 3 s
+      $p = Start-Process -FilePath $w32 -ArgumentList '/resync', '/force' -WindowStyle Hidden -PassThru
+      if (-not $p.WaitForExit(20000)) { $tMsg = 'clock: resync still running after 20 s (left)'; break }
+      if ($p.ExitCode -eq 0) { $tMsg = "clock set from the internet$(if ($try -gt 1) { ' (2nd try)' })"; break }
+      $tMsg = "clock: resync exit $($p.ExitCode)"; Start-Sleep -Seconds 3
+    }
+  } catch { $tMsg = "clock: $($_.Exception.Message)" }
+  Write-Host "    $jMsg; $tMsg"
+  if ($jMsg -like 'junction FAILED*') { return "FAIL ($jMsg)" }
 }
 # BlueStacks 5 (20 Nov 2026): runs from the game disk where Master-Move-BlueStacks.ps1 put it (OSYNC.bat > 7 > 25 on the
 # master): its registry + COM registration from System\Data\BlueStacks and its kernel driver BlueStacksDrv_nxt from the game

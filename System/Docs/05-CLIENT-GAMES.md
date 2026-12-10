@@ -169,7 +169,8 @@ flowchart TD
 
 | ค่าย | ที่ลบ | ที่เก็บไว้ |
 |---|---|---|
-| Rockstar | `Documents\Rockstar Games\Social Club`, `Documents\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Social Club`, `AppData\Local\DigitalEntitlements` | `Documents\Rockstar Games\GTA V` และ Red Dead Redemption 2 (ค่าและเซฟ) |
+| Rockstar | `Documents\Rockstar Games\Social Club`, `Documents\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Social Club`, `AppData\Local\DigitalEntitlements`, `ProgramData\Rockstar Games\Social Club` (11 ธ.ค.) | `Documents\Rockstar Games\GTA V` และ Red Dead Redemption 2 (ค่าและเซฟ), `ProgramData\Rockstar Games\Launcher` (เกมที่ติดตั้ง) |
+| FiveM (11 ธ.ค.) | `AppData\Roaming\CitizenFX\ros_id.dat` (วิธีแก้ของ FiveM เองเมื่อหน้าโหลด / ล็อกอินค้าง: ลบไฟล์นี้กับ `DigitalEntitlements` แล้ว FiveM สร้างใหม่ตอนเปิด) | `CitizenFX\fivem.cfg` (เสียง), `kvs`, ไฟล์เซิร์ฟ `server-cache*` |
 | Steam | `AppData\Local\Steam\local.vdf`, `AppData\Local\Steam\htmlcache` | |
 | Epic | `EpicGamesLauncher\Saved\Config\Windows\GameUserSettings.ini`, `...\WindowsEditor\GameUserSettings.ini`, `EpicGamesLauncher\Saved\webcache*` (ใน Local) | |
 | EA app | `Electronic Arts\EA Desktop\cookie.ini`, `user_*.ini`, `CEF` (ใน Local) | |

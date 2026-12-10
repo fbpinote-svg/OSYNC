@@ -4,9 +4,12 @@
 #   FiveM / RedM : <FiveM|RedM>.app\data\nui-storage, cache\browser (Cfx.re sign-in) and in game-storage ONLY the Rockstar
 #                  sign-in (ros_profiles, *\Profiles, settings_user.dat, logs, game_profiles, signintransfer.dat; 18 Nov 2026: the GTA files FiveM downloaded there and
 #                  server-cache / server-cache-priv = the servers' files, fetched once on the master, stay for every client) -
-#                  next to FiveM on the game disk and in a per-user install (AppData\Local\FiveM)
+#                  next to FiveM on the game disk and in a per-user install (AppData\Local\FiveM);
+#                  + AppData\Roaming\CitizenFX\ros_id.dat (11 Dec 2026, the owner's "Fix FiveM" script; FiveM's own help
+#                  for a sign-in / loading screen that never ends: delete it + DigitalEntitlements. Made again at the next start)
 #   Rockstar     : Documents\Rockstar Games\Social Club + Launcher, AppData\Local\Rockstar Games\Launcher + Social Club,
-#                  AppData\Local\DigitalEntitlements
+#                  AppData\Local\DigitalEntitlements, ProgramData\Rockstar Games\Social Club (11 Dec 2026; ProgramData\
+#                  Rockstar Games\Launcher = which games are installed: kept)
 #                  (Documents\Rockstar Games\GTA V / Red Dead Redemption 2 = settings and saves: kept)
 #   Steam        : AppData\Local\Steam\local.vdf (saved sign-in) + htmlcache
 #   Epic         : EpicGamesLauncher\Saved\Config\Windows*\GameUserSettings.ini (RememberMe) + Saved\webcache*
@@ -49,7 +52,7 @@ $ProfileTargets = @(
   @('HoYoPlay', 'Roaming', 'Cognosphere\HYP\*\fedata'), @('HoYoPlay', 'Roaming', 'miHoYo\HYP\*\fedata'),
   @('FiveM', 'Local', 'FiveM\FiveM.app\data\nui-storage'), @('FiveM', 'Local', 'FiveM\FiveM.app\data\game-storage\ros_profiles'),
   @('FiveM', 'Local', 'FiveM\FiveM.app\data\game-storage\game_profiles'), @('FiveM', 'Local', 'FiveM\FiveM.app\data\game-storage\signintransfer.dat'),
-  @('FiveM', 'Local', 'FiveM\FiveM.app\data\cache\browser'),
+  @('FiveM', 'Local', 'FiveM\FiveM.app\data\cache\browser'), @('FiveM', 'Roaming', 'CitizenFX\ros_id.dat'),
   @('RedM', 'Local', 'RedM\RedM.app\data\nui-storage'), @('RedM', 'Local', 'RedM\RedM.app\data\game-storage\ros_profiles'),
   @('RedM', 'Local', 'RedM\RedM.app\data\game-storage\game_profiles'), @('RedM', 'Local', 'RedM\RedM.app\data\game-storage\signintransfer.dat'),
   @('RedM', 'Local', 'RedM\RedM.app\data\cache\browser')
@@ -65,7 +68,8 @@ $CfxDataTargets = 'data\nui-storage', 'data\cache\browser', 'data\game-storage\r
 # the whole PC (not per user)
 $MachineTargets = @(
   @('Garena', (Join-Path $env:ProgramData 'Garena\gxx'), 'cache\login'), @('Garena', (Join-Path $env:ProgramData 'Garena\gxx'), 'cache\cef'),
-  @('Garena', (Join-Path $env:ProgramData 'Garena\gxx'), 'user')
+  @('Garena', (Join-Path $env:ProgramData 'Garena\gxx'), 'user'),
+  @('Rockstar', (Join-Path $env:ProgramData 'Rockstar Games'), 'Social Club')
 )
 # running programs closed before deleting (not with -Boot); services (session 0) are never touched
 $ProcNames = '^(FiveM|RedM)|^(GTA5|GTA5_Enhanced|PlayGTAV|RDR2|PlayRDR2|SocialClubHelper|LauncherPatcher|RockstarErrorHandler|steam|steamwebhelper|EpicGamesLauncher|EpicWebHelper|EADesktop|EACefSubProcess|RiotClientServices|RiotClientUx|RiotClientUxRender|Riot Client|LeagueClient|LeagueClientUx|LeagueClientUxRender|upc|UplayWebCore|UbisoftConnect|Battle\.net|Garena|gxxcef|HYP|Discord|DiscordPTB|DiscordCanary)$'

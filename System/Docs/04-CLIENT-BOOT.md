@@ -442,6 +442,11 @@ flowchart TD
 - ข้ามบนเครื่องแม่ · `ClientRockstar=off` = ข้าม · ไม่มี `Launchers\Rockstar\Launcher.exe` = ข้าม
 - `HKLM\SOFTWARE\WOW6432Node\Rockstar Games\Launcher`: `InstallFolder` = `Launchers\Rockstar` (ถ้าต่าง), `Version` = เวอร์ชันของ `Launcher.exe` (ถ้าต่าง), `Language` = ว่าง (ถ้ายังไม่มี)
 - มี `RockstarService.exe` → เซอร์วิส `Rockstar Service` ชี้ path ไม่ตรงแก้ `ImagePath`, ไม่มีเซอร์วิส `sc create ... start= demand DisplayName= 'Rockstar Game Library Service'`
+- **11 ธ.ค. 2026 (จากสคริปต์ "Fix FiveM" ที่เจ้าของร้านส่งมา เฉพาะส่วนที่ร้านยังไม่มี):**
+  - `C:\Program Files\Rockstar Games\Launcher` เป็น junction ไป `Launchers\Rockstar` บนดิสก์เกม: มีโฟลเดอร์จริงอยู่ = เปลี่ยนชื่อเป็น `Launcher.old-<เวลา>`, เป็นลิงก์ไปที่อื่น = ลบแค่ลิงก์, สร้างไม่ได้ = FAIL
+  - ตั้งนาฬิกา Windows จากอินเทอร์เน็ต (`w32time` + `w32tm /resync /force` รอสูงสุด 20 วินาที ลอง 2 ครั้ง ไม่เปลี่ยนค่าเซอร์วิส): นาฬิกาผิด = ล็อกอิน Rockstar / FiveM ไม่ผ่าน
+  - ส่วนอื่นของสคริปต์นั้น: ล้างล็อกอินอยู่ในขั้น 1i, ปิดโปรแกรมไม่ต้องทำตอนบูต, ไม่เขียน registry GTA V ของ Steam (FiveM หา GTA V จาก `CitizenFX.ini` บนดิสก์เกมอยู่แล้ว ส่วนเลขเวอร์ชันในสคริปต์เป็นของเครื่องอื่น), ไม่ลบ `data\cache\launcher_skip_mtl2` (FiveM สร้างเองบนเครื่องแม่ ยังไม่มีเอกสารว่าทำอะไร และลูกค้าเข้าเซิร์ฟได้ปกติ)
+  - ไฟล์เซิร์ฟ FiveM (`server-cache`, `server-cache-priv`) ไม่ถูกแตะเลย
 - **ร้านนี้:** ไม่มี `ClientRockstar` ในไฟล์ = `on`
 
 <a id="st-2"></a>
