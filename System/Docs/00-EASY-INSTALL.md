@@ -65,7 +65,7 @@ flowchart TD
 | ค่าของร้านต้นทาง | ล้างแล้วตั้งแต่ตอนทำไฟล์ และล้างซ้ำตอนติดตั้ง | ล้างตอนติดตั้ง |
 | ขั้นตอนหลังจากนั้น | เหมือนกันทุกอย่าง (ตัวติดตั้งตัวเดียวกัน [`Setup-Install.ps1`](../Scripts/Setup-Install.ps1)) | เหมือนกัน |
 
-ตอนนี้ยังไม่มีไฟล์ exe วางบน GitHub Releases ของโปรเจกต์ ร้านที่ไม่มีคนส่งไฟล์ exe ให้ ใช้วิธี B ได้เลย
+ไฟล์ exe ไม่วางบน GitHub เพราะมีโปรแกรมของบริษัทอื่นและรหัสเข้าหน้าเว็บ Sunshine ของร้านต้นทางอยู่ข้างใน ร้านที่ไม่มีคนส่งไฟล์ exe ให้ ใช้วิธี B แบบคลิกเดียวได้เลย ([ข้อ 4.2](#42-วิธี-b-easy-installbat-จาก-zip-ของ-github))
 
 ---
 
@@ -224,6 +224,13 @@ OSYNC plan for DESKTOP-3ORJAGC   2026-11-20 20:02   (read only - nothing was cha
 8. เปิดหน้าต่าง **ตั้งค่าครั้งแรก** ให้เอง (Windows ถามสิทธิ์ admin กด Yes) → ไป[ข้อ 5](#5-ตั้งค่าครั้งแรก-osyncbat-เลข-4)
 
 ### 4.2 วิธี B: `EASY-INSTALL.bat` จาก zip ของ GitHub
+
+**คลิกเดียว (แนะนำ):** โหลด [OSYNC-Install.bat](https://github.com/fbpinote-svg/OSYNC/releases/latest/download/OSYNC-Install.bat) บนเครื่องแม่แล้วดับเบิลคลิก (Windows อาจถามว่าจะเปิดไฟล์จากเน็ตไหม กด Run) หรือวาง `irm https://raw.githubusercontent.com/fbpinote-svg/OSYNC/main/install.ps1 | iex` ใน PowerShell
+- ไฟล์นี้รัน [`install.ps1`](../../install.ps1) ของโปรเจกต์: โหลด zip ของ branch `main` ล่าสุดลง `%TEMP%\OSYNC-Install-<เวลา>` แตก ตรวจว่ามี `EASY-INSTALL.bat` แล้วเปิดให้ = ข้อ 2-4 ด้านล่างทำให้เอง
+- ไม่มี Node.js: ถามก่อนว่าจะลง Node.js LTS ด้วย winget ไหม (Enter = ลง) ไม่มี winget ให้ลงเองจาก nodejs.org
+- จากนั้นทำต่อที่ข้อ 5 ด้านล่าง · เสร็จแล้วลบโฟลเดอร์ใน `%TEMP%` ได้
+
+ทำเองทีละขั้น:
 
 1. ติดตั้ง **Node.js LTS** จาก nodejs.org ก่อน (ใช้ build เมนูในข้อ 5)
 2. โหลด zip: https://github.com/fbpinote-svg/OSYNC → **Code** → **Download ZIP**
