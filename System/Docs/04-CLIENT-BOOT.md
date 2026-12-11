@@ -455,6 +455,11 @@ flowchart TD
 - ขั้นนี้บนเครื่องลูก: ข้ามบนเครื่องแม่ / `ClientBlueStacks=off` / ยังไม่มี `bluestacks.reg` · `reg import` ไฟล์นั้น (ข้ามถ้า `InstallDir` ตรงและนำเข้าไฟล์รุ่นเดียวกันแล้ว เครื่อง diskless จึงนำเข้าทุกบูต) · สร้างหรือแก้เซอร์วิสไดรเวอร์ `BlueStacksDrv_nxt` (kernel, demand) ให้ชี้ `\??\<โปรแกรม>\BstkDrv_nxt.sys` บนไดรฟ์เกม แล้ว start · ไม่คัดลอกอะไรลง C:
 - การ์ดเมนู "BlueStacks 5" (หมวด Mobile) เปิด `<โปรแกรม>\HD-Player.exe --instance <ชื่อ instance>` เหมือนทางลัดบนเครื่องแม่
 - **ร้านนี้:** `ClientBlueStacks=on` · รอเครื่องแม่ย้ายก่อน (ขั้นนี้ขึ้น SKIP) · ยังไม่ได้ทดสอบบนเครื่องลูก
+#### ขั้น `1nb NosSiam - game folder C:\NosSiam on the game disk`
+- 11 ธ.ค. 2026 เจ้าของร้านลง NosSiam Launcher (NosTale เซิร์ฟไทย) ไว้ที่ `H:\nos` ตัวเกมโหลดลง `C:\NosSiam` ของเครื่องแม่ ซึ่งเครื่องลูกมองไม่เห็น → ย้ายไป `J:\Online\NosSiam\Game` (ตัวเกม 8 GB ตรวจ sha256 กับ `version.json` ของ launcher ครบ 440 ไฟล์) และ `J:\Online\NosSiam\Launcher`
+- launcher เก็บโฟลเดอร์เกมไว้ใน `settings.json` ของแต่ละผู้ใช้ ค่าเริ่มต้นคือ `C:\NosSiam` → ขั้นนี้ทำ `C:\NosSiam` เป็น junction ไปที่ `J:\Online\NosSiam\Game` (เครื่องแม่ทำแล้วด้วยมือ) · เป็นโฟลเดอร์จริงอยู่ = เปลี่ยนชื่อเป็น `NosSiam.old-<เวลา>` · ลิงก์ไปที่อื่น = ลบแค่ลิงก์ · ไม่มีเกมบน J: = SKIP · `ClientNosSiam=off` ข้าม
+- การ์ดเมนู `nossiam` (หมวด Online, รูป `Menu\data\posters\nossiam.jpg`) เปิด launcher จาก J: · ลูกค้าล็อกอินใน launcher เอง ตอนกด Play launcher เขียน `launcher_session.dat` ลงโฟลเดอร์เกมแล้วเกมลบเอง
+- อัปเดตเกม: เปิด launcher บนเครื่องแม่แล้วกด Update (launcher ไม่อัปเดตเกมเอง) เครื่องลูกได้หลังรีบูต
 #### ขั้น `2 Steam - first-run setup of every game` ([บรรทัด 551](../Scripts/Client-Install.ps1#L551))
 - รัน `Client-Steam-FirstRun.ps1` (บูตส่ง `-SkipFailed`) → [05](05-CLIENT-GAMES.md) · ไม่มีการข้ามบนเครื่องแม่ในขั้นนี้
 

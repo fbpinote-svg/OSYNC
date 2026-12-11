@@ -57,6 +57,13 @@
       "exe": "E:\\Online\\XSHOT\\XSHOT.exe"
     },
     {
+      "id": "nossiam",
+      "title": "NosSiam (NosTale)",
+      "cat": "Online",
+      "exe": "J:\\Online\\NosSiam\\Launcher\\NosSiam Launcher.exe",
+      "root": "J:\\Online\\NosSiam"
+    },
+    {
       "id": "warframe",
       "title": "Warframe",
       "cat": "Online",
@@ -224,6 +231,10 @@
       "cat": "Apps",
       "exe": "E:\\LDPlayer\\OSLink\\bin\\ldremote.exe",
       "root": "E:\\LDPlayer\\OSLink"
+    },
+    {
+      "id": "app-nossiamlauncher0116",
+      "hide": true
     },
     {
       "id": "auto-genshinimpactgame",

@@ -694,6 +694,26 @@ Step '1w BlueStacks - Android emulator from the game disk' {
   if (-not (Test-Path -LiteralPath (Join-Path $DataDir 'BlueStacks\bluestacks.reg'))) { return 'SKIP (not moved to a game disk yet: OSYNC.bat > 7 > 25 on the master)' }
   Run-Script (Join-Path $ScriptsDir 'Client-BlueStacks.ps1')
 }
+# NosSiam (11 Dec 2026, menu card nossiam): its launcher (J:\Online\NosSiam\Launcher) keeps the game in C:\NosSiam (its own
+# default; the setting is per user). The game is on the game disk J:\Online\NosSiam\Game, so C:\NosSiam is a junction to it,
+# the same as on the master. Settings ClientNosSiam=off skips this.
+Step '1nb NosSiam - game folder C:\NosSiam on the game disk' {
+  if (Test-IsMaster) { return 'SKIP (this is the master)' }
+  if ((Get-Setting 'ClientNosSiam' 'on') -match '^(?i)(off|no|0|false)$') { return 'SKIP (ClientNosSiam=off)' }
+  $dir  = 'J:\Online\NosSiam\Game'
+  $link = 'C:\NosSiam'
+  if (-not (Test-Path -LiteralPath (Join-Path $dir 'NosSiam.exe'))) { return "SKIP (no $dir\NosSiam.exe)" }
+  $li = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+  if ($li -and $li.LinkType -eq 'Junction' -and ("$($li.Target)".TrimEnd('\') -ieq $dir)) { Write-Host "    junction OK: $link -> $dir"; return 0 }
+  $was = if (-not $li) { '' } elseif ($li.LinkType) { " (was a link to $($li.Target))" } else { ' (was a folder, renamed)' }
+  try {
+    if ($li -and $li.LinkType) { [IO.Directory]::Delete($link, $false) }   # a link to elsewhere: only the link goes
+    elseif ($li) { Rename-Item -LiteralPath $link -NewName ('NosSiam.old-' + (Get-Date -Format 'yyyyMMdd-HHmmss')) -ErrorAction Stop }
+    New-Item -ItemType Junction -Path $link -Target $dir -ErrorAction Stop | Out-Null
+  } catch { return "FAIL (junction: $($_.Exception.Message))" }
+  Write-Host "    junction $link -> $dir$was"
+  0
+}
 # 9 Dec 2026: this step was glued to the end of 1w ("}Step" on one line, commit 316de5b of 20 Nov) - PowerShell then read
 # it as extra words for 1w and step 2 did not run on any client from 20 Nov to 9 Dec (8-26 s, OK in all 44 boots before)
 Step '2 Steam - first-run setup of every game' {
