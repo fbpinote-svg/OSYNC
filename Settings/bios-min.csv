@@ -1,0 +1,34 @@
+# bios-min.csv - minimum motherboard BIOS for Riot Vanguard (VALORANT / LoL "VAN:RESTRICTION"), read by System\Scripts\Bios-Lib.ps1
+# One row per board model, as Windows names it (Win32_BaseBoard Product). Versions as Windows shows them (Win32_BIOS SMBIOSBIOSVersion):
+#   ASUS 1806 | Gigabyte F67, F68d | MSI 1.O0 (= file 7D46v1O), A.M0 | ASRock P10.60, L1.63
+# min = first BIOS with the pre-boot DMA / IOMMU fix (ASUS CVE-2025-11901, Gigabyte CVE-2025-14302, MSI CVE-2025-14303, ASRock CVE-2025-14304)
+#       "-" = the vendor does not list this board/chipset as affected, empty = not known yet
+# latest = newest BIOS on the vendor's page when checked. Flash the LATEST one, then Load Optimized Defaults (the fix turns on
+#          Pre-boot DMA Protection / VT-d / IOMMU by default) - an old saved BIOS profile can turn them off again.
+vendor,board,min,latest,source,checked,note
+MSI,PRO H610M-B DDR4 (MS-7D46),1.O0,1.R0,https://www.msi.com/Motherboard/PRO-H610M-B-DDR4/support,2026-12-10,7D46v1O แก้ CVE-2025-14303 · 7D46v1Q ปรับ IOMMU เพิ่ม
+MSI,PRO H610M-E DDR4 (MS-7D48),A.M0,A.P0,https://www.msi.com/Motherboard/PRO-H610M-E-DDR4/support,2026-12-10,7D48vAM แก้ CVE-2025-14303 · 7D48vAO ปรับ IOMMU เพิ่ม
+MSI,PRO H610M-E (MS-7D48),I.D0,I.F0,https://www.msi.com/Motherboard/PRO-H610M-E/support,2026-12-10,รุ่น DDR5 (ไฟล์ 7D48vI..) · 7D48vID แก้ CVE-2025-14303
+MSI,PRO H610M-S DDR4 (MS-7E44),2.60,2.90,https://www.msi.com/Motherboard/PRO-H610M-S-DDR4/support,2026-12-10,7E44v26 แก้ CVE-2025-14303 · 7E44v28 ปรับ IOMMU เพิ่ม
+ASUS,PRIME Z490-V,1806,1806,https://www.asus.com/supportonly/prime%20z490-v/helpdesk_bios/,2026-12-10,ASUS ไม่ได้ระบุเวอร์ชันของ Z490 · 1806 (15 ม.ค. 2026) เป็นตัวล่าสุดและน่าจะเป็นตัวที่แก้ · ตั้ง IOMMU DMA Protection = Enable with Full Protection
+ASUS,PRIME Z490-P,1806,1806,https://www.asus.com/supportonly/prime%20z490-p/helpdesk_bios/,2026-12-10,ASUS ไม่ได้ระบุเวอร์ชันของ Z490 · 1806 (15 ม.ค. 2026) เป็นตัวล่าสุดและน่าจะเป็นตัวที่แก้ · ตั้ง IOMMU DMA Protection = Enable with Full Protection
+ASUS,PRIME B760M-A*,1825,1846,https://www.asus.com/supportonly/prime%20b760m-a/helpdesk_bios/,2026-12-10,CVE-2025-11901: B760 แก้ตั้งแต่ 1825 · ตั้ง IOMMU DMA Protection = Enable with Full Protection
+ASUS,PRIME A520M-K,-,3645,https://www.asus.com/supportonly/prime%20a520m-k/helpdesk_bios/,2026-12-10,AMD ไม่อยู่ในประกาศ ASUS - ถ้ายังติด VAN:RESTRICTION ให้เปิด AMD CBS > IOMMU และ DMA Protection / DMAr Support
+Gigabyte,H610M K DDR4,F33,F35,https://www.gigabyte.com/Motherboard/H610M-K-DDR4-rev-10/support#Support-Bios,2026-12-10,Gigabyte ไม่ได้ระบุเวอร์ชัน · F32 (24 ก.ย. 2025) เปิด Pre-boot DMA / IOMMU · ใช้ F33 (2 ธ.ค. 2025) เป็นขั้นต่ำเพื่อความชัวร์ · ตัวมีตัวอักษรท้าย (F35a) = เบต้าก่อน F35
+Gigabyte,H610M H V3 DDR4,F8,F10,https://www.gigabyte.com/Motherboard/H610M-H-V3-DDR4-rev-10/support#Support-Bios,2026-12-10,Gigabyte ไม่ได้ระบุเวอร์ชัน · F7 (24 ก.ย. 2025) เปิด Pre-boot DMA / IOMMU · ใช้ F8 (2 ธ.ค. 2025) เป็นขั้นต่ำเพื่อความชัวร์
+Gigabyte,B450 AORUS ELITE V2,-,F68,https://www.gigabyte.com/Motherboard/B450-AORUS-Elite-V2-rev-1x/support#Support-Bios,2026-12-10,AMD 400 ไม่อยู่ในประกาศ Gigabyte - ถ้ายังติด VAN:RESTRICTION ให้เปิด Settings > Miscellaneous > IOMMU = Enabled
+Gigabyte,B450M AORUS ELITE,-,F68,https://www.gigabyte.com/Motherboard/B450M-AORUS-ELITE-rev-1x/support#Support-Bios,2026-12-10,AMD 400 ไม่อยู่ในประกาศ Gigabyte - ถ้ายังติด VAN:RESTRICTION ให้เปิด Settings > Miscellaneous > IOMMU = Enabled
+Gigabyte,B450M S2H,-,F67,https://www.gigabyte.com/Motherboard/B450M-S2H-rev-1x/support#Support-Bios,2026-12-10,AMD 400 ไม่อยู่ในประกาศ Gigabyte - ถ้ายังติด VAN:RESTRICTION ให้เปิด Settings > Miscellaneous > IOMMU = Enabled
+Gigabyte,A320M-S2H V2-CF,-,,https://www.gigabyte.com/Motherboard/GA-A320M-S2H-V2-rev-1x/support#Support-Bios,2026-12-10,AMD 300 ไม่อยู่ในประกาศ Gigabyte · ไม่เจอหน้ารุ่น -CF (ใช้หน้า A320M-S2H V2 ธรรมดาแทน) - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
+ASRock,H610M-H2/M.2 D5,5.02,5.02,https://www.asrock.com/mb/intel/H610M-H2M.2%20D5/bios.html,2026-12-10,5.02 (13 ต.ค. 2025) เพิ่ม Control IOMMU Pre-boot Behavior / VT-d · ข้อมูลจากสำเนาหน้า ASRock - เช็คหน้าเว็บก่อนแฟลช
+ASRock,H610M-H2/M.2,6.01,6.01,https://www.asrock.com/mb/intel/H610M-H2M.2/bios.html,2026-12-10,6.01 (8 ต.ค. 2025) เพิ่ม Control IOMMU Pre-boot Behavior / VT-d · ข้อมูลจากสำเนาหน้า ASRock - เช็คหน้าเว็บก่อนแฟลช
+ASRock,Z690 Steel Legend,21.01,21.01,https://www.asrock.com/mb/intel/Z690%20Steel%20Legend/bios.html,2026-12-10,21.01 (30 ต.ค. 2025) เพิ่ม Control IOMMU Pre-boot Behavior / VT-d · คู่มือบอกให้ปิด fTPM / พัก BitLocker ก่อนแฟลช · เช็คหน้าเว็บก่อนแฟลช
+ASRock,B760 Pro RS,,14.02,https://www.asrock.com/mb/Intel/B760%20Pro%20RS/index.asp,2026-12-10,ยังไม่ยืนยันเวอร์ชันที่แก้ของรุ่น DDR5 (น่าจะ 13.0x) · รุ่น /D4 แก้ที่ 13.01 · รุ่น WiFi แก้ที่ 11.01 - แฟลชตัวล่าสุด
+ASRock,B460M Pro4,-,1.63,https://www.asrock.com/mb/Intel/B460M%20Pro4/index.asp,2026-12-10,Intel 400 ไม่อยู่ในประกาศ ASRock (ไม่มี BIOS แก้) - ถ้ายังติด VAN:RESTRICTION ให้เปิด VT-d / Secure Boot
+ASRock,Z490 Phantom Gaming 4,-,1.55,https://pg.asrock.com/mb/Intel/Z490%20Phantom%20Gaming%204/index.asp,2026-12-10,Intel 400 ไม่อยู่ในประกาศ ASRock (ไม่มี BIOS แก้) - ถ้ายังติด VAN:RESTRICTION ให้เปิด VT-d / Secure Boot
+ASRock,B450M Steel Legend,-,10.70,https://www.asrock.com/mb/amd/B450M%20Steel%20Legend/bios1.html,2026-12-10,AMD ไม่อยู่ในประกาศ ASRock - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
+MSI,Z490 PLUS (MS-7C98),-,1.A2,https://www.msi.com/Motherboard/Z490-PLUS/support,2026-12-10,ชิปเซ็ต Intel 400 ไม่อยู่ในประกาศ MSI (มีแค่ Intel 600 / 700) - ถ้ายังติด VAN:RESTRICTION ให้ดู VT-d / Secure Boot / TPM
+MSI,PRO B760M-P (MS-7E02),,,https://csr.msi.com/global/product-security-advisories,2026-12-11,Intel 700 อยู่ในประกาศ MSI · ยังหาเวอร์ชันที่แก้ไม่ได้ (เว็บ MSI ไม่ให้เปิดอัตโนมัติ) - เปิดหน้า BIOS ของรุ่นนี้ที่ msi.com แล้วแฟลชตัวล่าสุด
+Gigabyte,A520M K V2,-,,https://www.gigabyte.com/Support/Security?type=1,2026-12-11,AMD 500 ไม่อยู่ในประกาศ Gigabyte (มีแค่ AMD 600 / 800) - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
+Gigabyte,B450 AORUS ELITE,-,,https://www.gigabyte.com/Support/Security?type=1,2026-12-11,AMD 400 ไม่อยู่ในประกาศ Gigabyte - ถ้ายังติด VAN:RESTRICTION ให้เปิด IOMMU
+Gigabyte,Z490 UD,-,,https://www.gigabyte.com/Support/Security?type=1,2026-12-11,Intel 400 ไม่อยู่ในประกาศ Gigabyte (มีแค่ Intel 600-800) - ถ้ายังติด VAN:RESTRICTION ให้เปิด VT-d / Secure Boot

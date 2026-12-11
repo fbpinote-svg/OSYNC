@@ -13,7 +13,7 @@ $idFile = Join-Path $DataDir 'EAC\eac-products.txt'
 if ($Snapshot) {
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $idFile) | Out-Null
   $ids = @("$((Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\EasyAntiCheat_EOS' -ErrorAction SilentlyContinue).ProductsInstalled)" -split ';' | Where-Object { $_ -match '^[0-9a-f]{32}$' })
-  [IO.File]::WriteAllLines($idFile, [string[]]$ids)
+  if (-not (Test-Path -LiteralPath $idFile) -or ((@(Get-Content -LiteralPath $idFile) -join ';') -ne ($ids -join ';'))) { [IO.File]::WriteAllLines($idFile, [string[]]$ids) }   # 21 Nov 2026: only when it changed
   Write-Output "EasyAntiCheat products on this master: $($ids.Count) -> $idFile"
   return
 }

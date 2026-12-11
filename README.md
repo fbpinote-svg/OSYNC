@@ -6,6 +6,12 @@ OSYNC ทำให้เกม ตัวเปิดเกม (launcher) แล�
 - **เครื่องลูก:** บูตแล้วพร้อมเล่น มีเมนูเกม, launcher ที่จำเกมได้, ไดรเวอร์ไมค์ และล็อกอินของลูกค้าคนก่อนถูกล้างแล้ว
 - **อยู่ที่เดียว:** ทุกอย่างอยู่ในโฟลเดอร์ `H:\OSYNC` บนไดรฟ์เกม และใช้ไฟล์ `OSYNC.bat` ไฟล์เดียว
 
+> **ร้านอื่นที่จะนำไปใช้:** อ่าน [00 · Easy Install](System/Docs/00-EASY-INSTALL.md) บทเดียว ตัวติดตั้งตรวจเครื่องแม่ของคุณ แนะนำที่วางไฟล์ให้เหมาะกับเครื่อง แล้วติดตั้งให้
+> **ติดตั้งคลิกเดียว:** โหลด [**OSYNC-Install.bat**](https://github.com/fbpinote-svg/OSYNC/releases/latest/download/OSYNC-Install.bat) บนเครื่องแม่แล้วดับเบิลคลิก ไฟล์นี้โหลด OSYNC รุ่นล่าสุดจาก GitHub แล้วเปิดตัวติดตั้งให้เอง
+> หรือวางบรรทัดนี้ใน PowerShell: `irm https://raw.githubusercontent.com/fbpinote-svg/OSYNC/main/install.ps1 | iex`
+> (อีกทาง: โหลด zip จากปุ่ม **Code → Download ZIP** แตกแล้วดับเบิลคลิก `EASY-INSTALL.bat` หรือใช้ `OSYNC-Setup.exe` ที่ร้านที่ใช้อยู่ทำให้)
+> ใช้ AI (เช่น Claude Code) ช่วยติดตั้ง: ข้อความแรกที่พิมพ์ให้ AI อยู่ใน [00 ข้อ 11](System/Docs/00-EASY-INSTALL.md#เริ่มยังไง-ข้อความแรกที่พิมพ์ให้-ai)
+
 ![เมนูเกม 0JAYSHOP บนเครื่องลูก](System/Docs/images/menu-01-all.png)
 
 *เมนูเกมของร้าน (107 การ์ดจริง) — รายละเอียดใน [06-MENU.md](System/Docs/06-MENU.md)*
@@ -27,7 +33,7 @@ OSYNC ทำให้เกม ตัวเปิดเกม (launcher) แล�
 
 ## เริ่มใช้
 
-**เครื่องแม่:** ดับเบิลคลิก `H:\OSYNC\OSYNC.bat` จะเห็นเมนูนี้ (ข้อความจริงจาก [`System/Scripts/OSYNC.ps1`](System/Scripts/OSYNC.ps1#L137)):
+**เครื่องแม่:** ดับเบิลคลิก `H:\OSYNC\OSYNC.bat` จะเห็นเมนูนี้ (ข้อความจริงจาก [`System/Scripts/OSYNC.ps1`](System/Scripts/OSYNC.ps1#L160)):
 
 ```
  OSYNC   DESKTOP-3ORJAGC = MASTER   H:\OSYNC
@@ -61,12 +67,22 @@ OSYNC ทำให้เกม ตัวเปิดเกม (launcher) แล�
 - เครื่องลูกเห็นค่าใหม่หลังรีบูต
 - ค่าทุกตัวอยู่ใน [09-SETTINGS.md](System/Docs/09-SETTINGS.md)
 
-## เอกสาร
+## เอกสาร (ชุดใหม่ 9 ธ.ค. 2026)
 
-เริ่มที่ **[System/Docs/README.md](System/Docs/README.md)** (สารบัญ) แล้วอ่านตามลำดับ:
+เริ่มที่ **[System/Docs/README.md](System/Docs/README.md)** · สี่หน้านี้พอสำหรับเจ้าของร้านและช่าง:
+
+| หน้า | เรื่อง |
+|---|---|
+| [โครงสร้างระบบ](System/Docs/HOW-IT-WORKS.md) | อะไรอยู่ตรงไหน ทำงานตอนไหน พอร์ต งานที่รันเอง ข้อมูลไหลยังไง |
+| [ติดตั้งฉบับสั้น](System/Docs/INSTALL.md) | ร้านใหม่ 5 ขั้น, ระบบบนเครื่องแม่ที่ต้องติดตั้งครั้งเดียว, ทำ Image, งานที่เจ้าของร้านต้องทำเอง |
+| [อ่านหน้าจัดการร้าน](System/Docs/CONSOLE-ONLINE.md) | แต่ละแท็บบอกอะไร สีแต่ละสีหมายถึงอะไร อะไรไม่นับเป็นปัญหา |
+| [ประวัติปัญหาและผลประเมิน](System/Docs/KNOWLEDGE.md) | ทุกปัญหาตั้งแต่เริ่มใช้ระบบ สาเหตุ วิธีแก้ และสถานะ |
+
+รายละเอียดสำหรับคนแก้โค้ด:
 
 | บท | เรื่อง |
 |---|---|
+| [00 Easy Install](System/Docs/00-EASY-INSTALL.md) | **ร้านอื่น:** สิ่งที่ต้องมี, วางไฟล์ตรงไหนให้เหมาะกับเครื่องแม่, ติดตั้งจาก zip ของ GitHub หรือ exe, ค่าที่ต้องตรวจ |
 | [01 ภาพรวม](System/Docs/01-OVERVIEW.md) | diskless ทำงานยังไง, ภาพใหญ่ของระบบ, โฟลเดอร์, บริการบนเครื่องแม่ |
 | [02 ติดตั้ง / อัปเดต / ทำ Image](System/Docs/02-INSTALL-UPDATE.md) | ทีละขั้น + ปุ่มทุกข้อของ OSYNC.bat |
 | [03 เครื่องแม่](System/Docs/03-MASTER.md) | สคริปต์ Master-* ทีละฟังก์ชัน |

@@ -10,7 +10,9 @@ $src = Join-Path $env:ProgramData 'Battle.net\Agent'
 $dst = Join-Path $DataDir 'BattleNet\Agent'
 if (-not (Test-Path -LiteralPath (Join-Path $src 'Agent.exe'))) { "no Battle.net Agent on this master ($src) - nothing to copy"; exit 0 }
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
-& robocopy.exe $src $dst /MIR /XD Logs /XF *.log *.lock /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null
+# 11 Dec 2026: data\cache (the Agent's download cache, rewritten all day) is left out - copying it while clients read it
+# gave "ERROR 1393 disk structure is corrupted" in step 1v. An excluded folder is not purged, so the old copy just stays.
+& robocopy.exe $src $dst /MIR /XD Logs (Join-Path $src 'data\cache') /XF *.log *.lock /R:1 /W:1 /NP /NFL /NDL /NJH /NJS | Out-Null
 $rc = $LASTEXITCODE
 if ($rc -ge 8) { throw "copy failed (robocopy $rc)" }
 $ver = (Get-ChildItem -LiteralPath $dst -Directory -Filter 'Agent.*' | Sort-Object Name | Select-Object -Last 1).Name

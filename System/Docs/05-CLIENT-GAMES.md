@@ -30,6 +30,7 @@
   - [15. `gta5_settings*.xml` — ไฟล์กราฟิกของร้าน](#15-gta5_settingsxml--ไฟล์กราฟิกของร้าน)
   - [16. `Client-GtaSettings.ps1` — ตั้งกราฟิก GTA ตอนบูต](#16-client-gtasettingsps1--ตั้งกราฟิก-gta-ตอนบูต)
   - [17. `Client-FiveMShare.ps1` — ส่งไฟล์เซิร์ฟ FiveM เข้าเครื่องแม่](#17-client-fivemshareps1--ส่งไฟล์เซิร์ฟ-fivem-เข้าเครื่องแม่)
+  - [17b. `Client-FiveMVoice.ps1` — เสียงพูด FiveM พร้อมตั้งแต่แรก](#17b-client-fivemvoiceps1--เสียงพูด-fivem-พร้อมตั้งแต่แรก)
 - [ส่วนที่ 5: OSLink](#ส่วนที่-5-oslink)
   - [18. `Client-OslinkDrivers.ps1` — ไดรเวอร์ OSLink](#18-client-oslinkdriversps1--ไดรเวอร์-oslink)
   - [19. `Client-OslinkReset.ps1` — ล้าง MAC และ rcmac](#19-client-oslinkresetps1--ล้าง-mac-และ-rcmac)
@@ -168,7 +169,8 @@ flowchart TD
 
 | ค่าย | ที่ลบ | ที่เก็บไว้ |
 |---|---|---|
-| Rockstar | `Documents\Rockstar Games\Social Club`, `Documents\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Social Club`, `AppData\Local\DigitalEntitlements` | `Documents\Rockstar Games\GTA V` และ Red Dead Redemption 2 (ค่าและเซฟ) |
+| Rockstar | `Documents\Rockstar Games\Social Club`, `Documents\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Launcher`, `AppData\Local\Rockstar Games\Social Club`, `AppData\Local\DigitalEntitlements`, `ProgramData\Rockstar Games\Social Club` (11 ธ.ค.) | `Documents\Rockstar Games\GTA V` และ Red Dead Redemption 2 (ค่าและเซฟ), `ProgramData\Rockstar Games\Launcher` (เกมที่ติดตั้ง) |
+| FiveM (11 ธ.ค.) | `AppData\Roaming\CitizenFX\ros_id.dat` (วิธีแก้ของ FiveM เองเมื่อหน้าโหลด / ล็อกอินค้าง: ลบไฟล์นี้กับ `DigitalEntitlements` แล้ว FiveM สร้างใหม่ตอนเปิด) | `CitizenFX\fivem.cfg` (เสียง), `kvs`, ไฟล์เซิร์ฟ `server-cache*` |
 | Steam | `AppData\Local\Steam\local.vdf`, `AppData\Local\Steam\htmlcache` | |
 | Epic | `EpicGamesLauncher\Saved\Config\Windows\GameUserSettings.ini`, `...\WindowsEditor\GameUserSettings.ini`, `EpicGamesLauncher\Saved\webcache*` (ใน Local) | |
 | EA app | `Electronic Arts\EA Desktop\cookie.ini`, `user_*.ini`, `CEF` (ใน Local) | |
@@ -725,6 +727,7 @@ flowchart TD
 - `kill` — ชื่อโปรแกรมที่ปิดถ้าค้าง
 - `stopServices` — บริการที่หยุดถ้ายังรันอยู่ตอนไม่มีเกมเปิด
 - `checks` — รายการเช็ก: `ea_anticheat`, `javelin_drivers`, `no_test_signing`
+- `voice` — (21 พ.ย. 2026) `fivem` = ก่อนเปิดตั้งเสียงพูดของ FiveM ให้คนที่เล่นอยู่ด้วย [`Client-FiveMVoice.ps1`](#17b-client-fivemvoiceps1--เสียงพูด-fivem-พร้อมตั้งแต่แรก) `-Launch`
 
 **อ่านค่า / เขียน / Log:** เป็นไฟล์ค่า ไม่ได้รันเอง
 
@@ -732,7 +735,7 @@ flowchart TD
 
 **ฟังก์ชัน:** ไม่มี (ไฟล์ JSON)
 
-**ค่าในร้านนี้ตอนนี้:** มีเกมเดียว
+**ค่าในร้านนี้ตอนนี้:** 2 การ์ด (Apex ตั้งแต่ 20 พ.ย., FiveM ตั้งแต่ 21 พ.ย. 2026)
 
 | ช่อง | ค่า |
 |---|---|
@@ -742,8 +745,11 @@ flowchart TD
 | `kill` | `r5apex.exe`, `r5apex_dx12.exe`, `EAAntiCheat.GameServiceLauncher.exe` |
 | `stopServices` | `EAAntiCheatService` |
 | `checks` | `ea_anticheat`, `javelin_drivers`, `no_test_signing` |
+| id | `fivem` |
+| `name` | FiveM |
+| `voice` | `fivem` (ไม่มี `kill` / `checks`) |
 
-การ์ดใน `Menu\data\games.json`: `cmd` = `wscript.exe "H:\OSYNC\System\Client\GameStart.vbs" steam-1172470`, `direct` = `"f:\steam\steam.exe" -applaunch 1172470`, `cwd` = `E:\SteamLibrary\steamapps\common\Apex Legends`
+การ์ดใน `Menu\data\games.json`: `cmd` = `wscript.exe "H:\OSYNC\System\Client\GameStart.vbs" steam-1172470`, `direct` = `"f:\steam\steam.exe" -applaunch 1172470`, `cwd` = `E:\SteamLibrary\steamapps\common\Apex Legends` · FiveM (ทดสอบสร้างรายการ 21 พ.ย.): `cmd` = `wscript.exe "H:\OSYNC\System\Client\GameStart.vbs" fivem`, `direct` = `"I:\Online\FiveM\FiveM.exe"`, `cwd` = `I:\Online\FiveM` (การ์ดจริงเปลี่ยนเมื่อเครื่องแม่สร้างรายชื่อเกมรอบถัดไป แล้วเครื่องลูกรีบูต)
 
 ## 13. `GameStart.vbs` — ตัวเรียกจากการ์ดเมนู
 
@@ -784,7 +790,7 @@ flowchart TD
 
 **เขียน / เปลี่ยน:**
 - ปิดโปรเซสที่ค้าง (`Stop-Process -Force`), หยุดบริการใน `stopServices`
-- เปิดเกมด้วย `Start-Process` (คำสั่งที่ขึ้นต้นแบบ URL เช่น `xxx://` เปิดตรง)
+- เปิดเกมด้วย `Start-Process` (คำสั่งที่ขึ้นต้นแบบ URL เช่น `xxx://` เปิดตรง) · ส่ง `-ArgumentList` เฉพาะเมื่อคำสั่งมีอาร์กิวเมนต์ (21 พ.ย. 2026: การ์ด FiveM มีแค่ `FiveM.exe` เคยได้ `-ArgumentList` ว่าง ลูกค้าเห็น "เปิด FiveM ไม่ได้: Cannot validate argument on parameter 'ArgumentList'" — KORI12, 22, 33 รวม 15 ครั้ง)
 - ส่งสรุปสั้น `POST http://<MasterIP>:<ClientReportPort>/oslink-report` (phase=gamestart, รอ 4 วินาที)
 
 **Log:** `C:\Users\Public\OSYNC-GameStart.log` (ทุกบรรทัดมีเวลาและ id) และส่งสรุปไปเครื่องแม่
@@ -793,7 +799,7 @@ flowchart TD
 1. อ่านค่าของเกมและการ์ด หาคำสั่งเปิด (`direct` → `cmd` ที่ไม่ใช่ GameStart.vbs → `steam.exe -applaunch`)
 2. หาโฟลเดอร์เกม (ใช้หา `EAAntiCheat.Installer.exe`)
 3. **ข้อ 6:** โปรเซสใน `kill` ที่เปิดมาไม่ถึง 45 วินาที หรือมีหน้าต่างที่ตอบสนอง = ปล่อยไว้ (ถือว่ามีเกมอยู่) ตัวอื่นถูกปิด (`Terminated stuck instance`) ถ้าไม่มีเกมอยู่เลย หยุดบริการใน `stopServices` ที่ยังรัน ปิดไปแล้วรอ 2 วินาที
-4. **ข้อ 4:** ทำตาม `checks` (ดูตารางล่าง) ไม่มีคำสั่งเปิด = ปัญหาด้วย
+4. **ข้อ 4:** ทำตาม `checks` (ดูตารางล่าง) ไม่มีคำสั่งเปิด = ปัญหาด้วย · (21 พ.ย. 2026) `voice` = `fivem` → รัน `Client-FiveMVoice.ps1 -Launch` (ตอน `-Check` = `-Print` ไม่เขียน) จดผลใน log ขึ้นต้นด้วย `voice:`
 5. `-Check` → พิมพ์ `RESULT: READY` หรือ `NOT READY - ...` และคำสั่งที่จะรัน แล้วจบ
 6. มีปัญหา → กล่องข้อความภาษาไทย ปุ่มใช่ / ไม่ อยู่บนสุด รอ 30 วินาที ไม่ตอบ = เปิดต่อ ตอบ "ไม่" → ส่ง `NOT STARTED (customer chose not to)` แล้วจบ
 7. **ข้อ 2:** เปิดเกม → ส่ง `STARTED (ready)` หรือ `STARTED (not ready: ...)` เปิดไม่ได้ → ส่ง `FAIL ...` และกล่องข้อความ 15 วินาที
@@ -831,7 +837,7 @@ flowchart TD
 |---|---|---|
 | [`Note`](../Scripts/Client-GameStart.ps1#L15) | 15 | เก็บบรรทัด (ไว้ส่งเครื่องแม่) พิมพ์ และต่อท้าย log พร้อมเวลาและ id |
 | [`Get-Ver`](../Scripts/Client-GameStart.ps1#L19) | 19 | FileVersion เป็น `[version]` (แทน `,` ด้วย `.` ตัดส่วนหลังช่องว่าง) อ่านไม่ได้ = 0.0 |
-| [`Send-Master`](../Scripts/Client-GameStart.ps1#L107) | 107 | ส่งหัวรายงาน phase=gamestart + ทุกบรรทัด + `RESULT:` ไปเครื่องแม่ รอไม่เกิน 4 วินาที ข้ามเมื่อ `-Check` หรือไม่มี MasterIP |
+| [`Send-Master`](../Scripts/Client-GameStart.ps1#L113) | 113 | ส่งหัวรายงาน phase=gamestart + ทุกบรรทัด + `RESULT:` ไปเครื่องแม่ รอไม่เกิน 4 วินาที ข้ามเมื่อ `-Check` หรือไม่มี MasterIP · 21 พ.ย. 2026: ข้ามด้วยเมื่อการ์ดไม่มี `kill` / `checks` และเปิดได้ปกติ (FiveM เปิดวันละหลายครั้ง รายงานจะดันรายงานบูตของเครื่องหลุดจาก 40 ฉบับล่าสุดบนเครื่องแม่) |
 
 **ค่าในร้านนี้ตอนนี้:** ใช้กับ Apex (`steam-1172470`) เท่านั้น `ClientBlockCpuz=KORI34,KORI23` (เครื่องที่กัน CPU-Z ไว้) `ClientReportPort` ไม่ได้ตั้ง → 4670 IPLAY-WAY.md บันทึกว่า**ยังไม่ได้ทดสอบบนเครื่องลูก** (ทดสอบบนเครื่องแม่ 20 พ.ย.)
 
@@ -1008,6 +1014,56 @@ flowchart TD
 
 **ค่าในร้านนี้ตอนนี้:** `ClientFiveMShare=on`, `FiveMSharePort=4671`, `MasterIP=192.168.51.201` การ์ด `fivem` ในเมนูชี้ที่ `I:\Online\FiveM\FiveM.exe`
 
+## 17b. `Client-FiveMVoice.ps1` — เสียงพูด FiveM พร้อมตั้งแต่แรก
+
+ไฟล์: [`System/Scripts/Client-FiveMVoice.ps1`](../Scripts/Client-FiveMVoice.ps1)
+
+**หน้าที่:** (เจ้าของร้าน 21 พ.ย. 2026: "เปิดไมค์ เลือกหูฟังและไมค์ให้ถูกตั้งแต่แรก เสียงไมค์สุด กดเพื่อพูด") ตั้งค่าเสียงพูดของ FiveM ใน `<profile>\AppData\Roaming\CitizenFX\fivem.cfg`:
+
+| ค่าใน fivem.cfg | ตั้งเป็น | ในเมนูเกม |
+|---|---|---|
+| `profile_voiceEnable` | 1 | Voice Chat Enabled: On |
+| `profile_voiceOutput` | 1 | (เปิดเสียงออกของแชทเสียง) |
+| `profile_voiceTalkEnabled` | 1 | Microphone Enabled: On |
+| `profile_voiceChatMode` | 1 | Voice Chat Mode: Push to Talk (ปุ่ม N ของ GTA) — ซอร์ส FiveM: `GetChatMode() == 1` = PushToTalk |
+| `profile_voiceMicVolume` | 10 | Microphone Volume สุด |
+| `profile_voiceOutputVolume` | 10 | Voice Chat Volume สุด (เดิม 0 = ไม่ได้ยินใคร: FiveM คูณ 0.1 เป็นระดับเสียง) |
+| `profile_voiceOutputDevice` | ลำดับของลำโพงหลักของ Windows | Output Device |
+| `profile_voiceInputDevice` | ลำดับของไมค์ที่ถูก (ดูข้างล่าง) | Input Device |
+
+**ทำไมต้องคำนวณลำดับอุปกรณ์:** FiveM เก็บอุปกรณ์เป็น **ลำดับ** ในรายการ DirectSound ของ Windows (ไม่นับตัวแรก "Primary ... Driver") ค่า 0 = อุปกรณ์ตัวแรก — บนเครื่องร้านคือ Steam Streaming Speakers / CABLE Output จึงผิด (รูปจากเจ้าของร้าน 21 พ.ย.) และซอร์สของ FiveM เตือนว่าลำดับที่ชี้ไปที่ไม่มีอุปกรณ์ทำให้เกมเด้งตอนเปิดหน้าตั้งค่า จึงหาลำดับจริงบนเครื่องนั้นทุกครั้ง หาไม่เจอ = ไม่แตะค่านั้น · ตัวเลือกอุปกรณ์ตามที่เจ้าของร้านเลือก "ตามการเล่น":
+
+| คนเล่น | ลำโพง | ไมค์ |
+|---|---|---|
+| นั่งที่ร้าน | ลำโพงหลักของ Windows (console) | ไมค์หลักสำหรับสื่อสารของ Windows (communications) = หูฟัง |
+| ลูกค้าสตรีมเข้ามา (ใน log ของ Sunshine มีสตรีมที่เริ่มหลังบูตและยังไม่จบ) | ลำโพงหลักของ Windows (ตอนสตรีม Sunshine ตั้ง sink ของตัวเองเป็นหลักอยู่แล้ว) | ไมค์เสมือนที่ Sunshine ส่งเสียงลูกค้าเข้าไป: บรรทัด `Mic sink open: ...` ใน log → Steam Streaming Microphone / `CABLE Output` (VB-Audio Virtual Cable) / Parsec Virtual Audio · ไม่มีบรรทัดนี้ = Steam Streaming Microphone ก่อน แล้ว CABLE Output (ลำดับเดียวกับ auto ของ Sunshine) |
+
+ระดับไมค์ของ Windows ไม่แตะ (กฎร้าน: แตะเฉพาะ WO Mic / VB-CABLE ของระบบเมนู) — FiveM ใช้ระดับของ Windows แล้วปรับเกนเอง ค่า `profile_voiceMicVolume` เป็นตัวเลื่อนในเมนูเกม
+
+**เรียกจาก / ทำงานเมื่อไหร่:**
+- `-Boot` — ขั้นบูต [`1y`](04-CLIENT-BOOT.md#steps) (SYSTEM): ทุกโปรไฟล์ใน `C:\Users` + Default ใช้อุปกรณ์แบบนั่งที่ร้าน
+- `-Launch` — [`Client-GameStart.ps1`](#14-client-gamestartps1--เช็กเครื่องแล้วเปิดเกม) ก่อนเปิด FiveM (การ์ด `fivem` ใน [`game-start.json`](#12-game-startjson--รายชื่อเกมที่เปิดแบบ-iplay) มี `"voice": "fivem"`) ในชื่อผู้ใช้ที่เล่น: ตรวจว่ามีคนสตรีมเข้ามาไหม แล้วเขียนเฉพาะโปรไฟล์ของผู้ใช้นั้น
+- `-Print` — แสดงอุปกรณ์และค่าที่จะเขียน ไม่เขียน
+
+**อ่านค่า:** `ClientFiveMVoice` (on / off / ชื่อเครื่อง, ค่าเริ่ม on) · รายการ DirectSound (`dsound.dll`) · อุปกรณ์หลักของ Windows (`IMMDeviceEnumerator.GetDefaultAudioEndpoint`; ท้าย id ของ endpoint คือ GUID เดียวกับของ DirectSound — ตรวจบนเครื่องแม่แล้ว) · log ของ Sunshine ผ่าน `SunshineClient-Lib.ps1`
+
+**เขียน / เปลี่ยน:** `fivem.cfg` เฉพาะบรรทัด `seta "profile_voice..."` ข้างบน (มีอยู่ = แทน, ไม่มี = เพิ่มท้าย) บรรทัดอื่นคงเดิม · เขียนไฟล์ชั่วคราวแล้ว `[IO.File]::Replace` · UTF-8 ไม่มี BOM, ขึ้นบรรทัดแบบ LF เหมือนที่ FiveM เขียน
+
+**Log:** `C:\Users\Public\OSYNC-FiveMVoice.log` และบรรทัด `voice:` ใน `OSYNC-GameStart.log`
+
+**ฟังก์ชัน:**
+| ฟังก์ชัน | บรรทัด | ทำอะไร |
+|---|---|---|
+| [`Note`](../Scripts/Client-FiveMVoice.ps1#L24) | 24 | พิมพ์ และต่อท้าย log (ยกเว้น `-Print`) |
+| [`Get-DsList`](../Scripts/Client-FiveMVoice.ps1#L58) | 58 | รายการ DirectSound (ลำโพงหรือไมค์) ตัดตัวแรกที่ไม่มี GUID ออก = ลำดับแบบที่ FiveM นับ |
+| [`Find-ByGuid`](../Scripts/Client-FiveMVoice.ps1#L59) | 59 | ลำดับของอุปกรณ์จาก id ของ Windows |
+| [`Find-ByName`](../Scripts/Client-FiveMVoice.ps1#L60) | 60 | ลำดับของอุปกรณ์แรกที่ชื่อมีคำนั้น |
+| [`Get-VoiceDevices`](../Scripts/Client-FiveMVoice.ps1#L62) | 62 | เลือกลำโพง / ไมค์ตามตารางข้างบน |
+| [`Set-FiveMCfg`](../Scripts/Client-FiveMVoice.ps1#L96) | 96 | แทน / เพิ่มบรรทัด `seta` ใน fivem.cfg |
+| [`Get-Values`](../Scripts/Client-FiveMVoice.ps1#L110) | 110 | ค่าที่จะเขียน (อุปกรณ์ที่หาไม่เจอไม่ใส่) |
+
+**ทดสอบบนเครื่องแม่ 21 พ.ย. 2026:** `Client-GameStart.ps1 -Id fivem -Check` → `voice:` ลำโพง #0 Digital Audio (S/PDIF) (เครื่องแม่ไม่มีไมค์ = ไม่แตะค่าไมค์) · ตรวจสตรีมกับ log ตัวอย่าง: สตรีมค้าง = True, สตรีมจบแล้ว = False · **ยังไม่ได้ทดสอบบนเครื่องลูกจริง**
+
 ---
 
 # ส่วนที่ 5: OSLink
@@ -1044,6 +1100,8 @@ sequenceDiagram
 ```
 
 ## 18. `Client-OslinkDrivers.ps1` — ไดรเวอร์ OSLink
+
+> **20 พ.ย. 2026:** นอกจากใบรับรองและ SHA256 ที่ปักในโค้ด ไฟล์ที่เครื่องแม่ตรวจแล้ว (`System\Data\Oslink\trusted.txt` จาก `Master-Snapshot-Oslink.ps1` ขั้น 7 ของ `Master-Update`) ก็ใช้ได้เมื่อ SHA256 และใบรับรองตรงทั้งคู่ (ขึ้น `accepted: the master checked this exact file`) ให้ร้านอื่น / OSLink รุ่นใหม่ใส่ไดรเวอร์ได้โดยไม่ต้องแก้โค้ด · การ์ด OSLink ในเมนูมาเองจาก `Master-GameList` ถ้า `extra-games.json` ยังไม่มี `app-oslink`
 
 **หน้าที่:** ลงไดรเวอร์ของ OSLink 3 ตัวแบบเงียบ **เฉพาะเมื่อยังไม่โหลด** ถ้าขาด OSLink จะขึ้น "ไดร์เวอร์ผิดปกติ คลิกเพื่อซ่อมแซม" และที่ Repair ลงบนเครื่องลูก diskless ก็หายตอนรีบูต
 
@@ -1104,11 +1162,11 @@ flowchart TD
 
 | ฟังก์ชัน | บรรทัด | หลักการทำงาน |
 |---|---|---|
-| [`Get-FakeState`](../Scripts/Client-OslinkDrivers.ps1#L59) | 59 | (ทดสอบ) สถานะจาก `state.json` ไม่มี = missing |
-| [`Test-Loaded`](../Scripts/Client-OslinkDrivers.ps1#L62) | 62 | จริงเมื่อ `Services\<ไดรเวอร์>\Enum\Count` ≥ 1 |
-| [`Find-OslinkBin`](../Scripts/Client-OslinkDrivers.ps1#L74) | 74 | หาโฟลเดอร์ bin ที่มี `LdVMou.inf` จากบริการ → registry ของ OSLink → `X:\LDPlayer\OSLink\bin` |
-| [`Test-PinnedSignature`](../Scripts/Client-OslinkDrivers.ps1#L91) | 91 | คืนค่าว่างเมื่อลายเซ็น Valid และผู้เซ็นอยู่ในรายการปัก ไม่อย่างนั้นคืนเหตุผล |
-| [`Invoke-Tool`](../Scripts/Client-OslinkDrivers.ps1#L155) | 155 | รันโปรแกรมแบบซ่อน เก็บ stdout / stderr เกินเวลา = `taskkill /T /F` |
+| [`Get-FakeState`](../Scripts/Client-OslinkDrivers.ps1#L64) | 64 | (ทดสอบ) สถานะจาก `state.json` ไม่มี = missing |
+| [`Test-Loaded`](../Scripts/Client-OslinkDrivers.ps1#L67) | 67 | จริงเมื่อ `Services\<ไดรเวอร์>\Enum\Count` ≥ 1 |
+| [`Find-OslinkBin`](../Scripts/Client-OslinkDrivers.ps1#L79) | 79 | หาโฟลเดอร์ bin ที่มี `LdVMou.inf` จากบริการ → registry ของ OSLink → `X:\LDPlayer\OSLink\bin` |
+| [`Test-PinnedSignature`](../Scripts/Client-OslinkDrivers.ps1#L96) | 96 | คืนค่าว่างเมื่อลายเซ็น Valid และผู้เซ็นอยู่ในรายการปัก ไม่อย่างนั้นคืนเหตุผล |
+| [`Invoke-Tool`](../Scripts/Client-OslinkDrivers.ps1#L168) | 168 | รันโปรแกรมแบบซ่อน เก็บ stdout / stderr เกินเวลา = `taskkill /T /F` |
 
 ### `Test-PinnedSignature` — รับไฟล์แบบไหน
 - **ปกติ:** สถานะลายเซ็นต้องเป็น `Valid` และ thumbprint ของผู้เซ็นอยู่ในรายการปัก
@@ -1341,7 +1399,7 @@ flowchart TD
 | `steam` | `-WaitSteamMinutes 180` | `logs\bootstrap_log.txt` ของ Steam มีบรรทัดหลังบูต (20 วินาที) | 240 วินาที | ไม่ส่ง |
 | `fivem` | `-WaitFiveMMinutes 180` | `CitizenFX_log*.log` หลังบูตมี "Downloading completed" (30 วินาที) | 60 วินาที | ไม่ส่ง |
 | `riot` | `-WaitRiotMinutes 180` | log ของ Riot Client หลังบูตมี "productId: valorant" (30 วินาที) | 120 วินาที | ไม่ส่ง |
-| `apex` | `-WaitApexMinutes 720` | โปรเซส `EAAntiCheat.GameServiceLauncher` หรือ `r5apex*` (5 วินาที) แล้วเฝ้าต่อสูงสุด 180 วินาที | 5 วินาที | ไม่ส่ง |
+| `apex` | `-WaitApexMinutes 720` | โปรเซส `EAAntiCheat.GameServiceLauncher` หรือ `r5apex*` (5 วินาที) แล้วเฝ้าต่อสูงสุด 180 วินาที · ตั้งแต่ 20 พ.ย. 2026 รายงานมีเพิ่ม: รหัสที่ `EAAntiCheatService` ใช้ตอนปิดตัวครั้งล่าสุด (`Win32ExitCode` / `ServiceSpecificExitCode`), รายงานแครชของ Windows (WER) ของ EA AntiCheat / r5apex หลังบูต, ไฟล์ของ Apex ที่เขียนหลังบูต (`Saved Games\Respawn\Apex`, `Temp\Respawn`), สถานะ VBS, Defender และ file-system filter | 5 วินาที | ไม่ส่ง |
 
 **พารามิเตอร์:**
 - `-Phase <ข้อความ>` — ชื่อรอบ ค่าเริ่ม `manual` (`boot+150s` ทำให้เก็บ hash ไฟล์ Steam ด้วย)

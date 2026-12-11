@@ -127,10 +127,11 @@ Sec 'boot log: OSLink steps (C:\Users\Public\OSYNC-Boot-Setup.log)'
 $bl = @(Get-Content 'C:\Users\Public\OSYNC-Boot-Setup.log' -ErrorAction SilentlyContinue)
 $in = $false
 foreach ($line in $bl) { if ($line -match '^== ') { $in = $line -match 'OSLink' }; if ($in -or $line -match 'OSLink|RESULT|^1[lmjk] ') { Add $line } }
-Sec 'boot setup: RESULT table + 1f Mic + 1i Logins + 1q/1r/1u Steam + 1v Battle.net + 3 EA (C:\Users\Public\OSYNC-Boot-Setup.log)'
+Sec 'boot setup: RESULT table + 1f Mic + 1i Logins + 1q/1r/1u Steam + 1v Battle.net + 3 EA + 4 EAC (C:\Users\Public\OSYNC-Boot-Setup.log)'
 $in = $false; $res = $false
 foreach ($line in $bl) {
-  if ($line -match '^== ') { $in = $line -match '^== (0|0a|1f|1i|1q|1r|1s|1t|1u|1v|3|9) ' }    # 3 = EA (18 Nov: FAIL on KORI12 / 17)
+  # 3 = EA (18 Nov: FAIL on KORI12 / 17); 4 = EAC (9 Dec: "exit 1" in 2 s on KORI21, same boots as 1v)
+  if ($line -match '^== ') { $in = $line -match '^== (0|0a|1f|1i|1q|1r|1s|1t|1u|1v|3|4|9) ' }
   if ($line -match '=+ RESULT =+') { $res = $true }
   if ($in -or $res) { Add $line }
 }
@@ -184,7 +185,40 @@ Add ("RiotClientInstalls.json: " + ((Get-Content 'C:\ProgramData\Riot Games\Riot
 foreach ($lg in Get-RiotLogs $os.LastBootUpTime) {
   Add "--- $($lg.FullName) ($($lg.LastWriteTime.ToString('HH:mm:ss')))"
   Get-Content -LiteralPath $lg.FullName -ErrorAction SilentlyContinue | Where-Object { $_ -match '(?i)valorant|vanguard|vgk|vgc' -and $_ -match '(?i)status|update|patch|repair|depend|verif|error|fail|install|release|reboot|restart' -and $_ -notmatch 'telemetry' } | Select-Object -Last 25 | ForEach-Object { Add "  $($_.Substring(0, [Math]::Min(230, $_.Length)))" }
-}Sec 'FiveM servers joined since this boot (18 Nov: are the master''s server files used here or downloaded again?)'
+}
+# 10 Dec 2026: VALORANT does not start on many PCs (mostly high-rank accounts) - Riot Vanguard "VAN:RESTRICTION" asks for a
+# motherboard BIOS with the pre-boot DMA / IOMMU fix (ASUS CVE-2025-11901, Gigabyte -14302, MSI -14303, ASRock -14304).
+# "key: value" lines; the master compares board + BIOS with Settings\bios-min.csv (Bios-Lib.ps1, Manager page "BIOS").
+Sec 'BIOS / Vanguard requirements (10 Dec 2026: VAN:RESTRICTION asks for a BIOS update)'
+try {
+  $bb = Get-CimInstance Win32_BaseBoard -ErrorAction Stop | Select-Object -First 1
+  $bi = Get-CimInstance Win32_BIOS -ErrorAction Stop | Select-Object -First 1
+  $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+  Add "board: $("$($bb.Manufacturer)".Trim()) | $("$($bb.Product)".Trim())"
+  Add "system: $("$($cs.Manufacturer)".Trim()) | $("$($cs.Model)".Trim())"
+  Add "bios: $("$($bi.SMBIOSBIOSVersion)".Trim()) | $(if ($bi.ReleaseDate) { $bi.ReleaseDate.ToString('yyyy-MM-dd') } else { '-' }) | $("$($bi.Manufacturer)".Trim())"
+  $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+  Add "cpu: $("$($cpu.Name)".Trim())"
+  Add "virtualization: firmware $($cpu.VirtualizationFirmwareEnabled) | hypervisor running $($cs.HypervisorPresent)"   # firmware shows False while a hypervisor runs
+} catch { Add "board / bios: $($_.Exception.Message)" }
+try {
+  # Kernel DMA Protection as msinfo32 shows it: NtQuerySystemInformation(SystemDmaGuardPolicyInformation = 202)
+  if (-not ('OsyncDma' -as [type])) {
+    Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class OsyncDma { [DllImport("ntdll.dll")] static extern int NtQuerySystemInformation(int c, ref byte b, int l, out int r); public static int Get() { byte b = 0; int r; int s = NtQuerySystemInformation(202, ref b, 1, out r); return s == 0 ? b : -1; } }'
+  }
+  $d = [OsyncDma]::Get(); Add "kernel dma protection: $(if ($d -eq 1) { 'on' } elseif ($d -eq 0) { 'off' } else { 'unknown' })"
+} catch { Add "kernel dma protection: unknown ($($_.Exception.Message))" }
+$dg = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction SilentlyContinue
+if ($dg) { Add "vbs: status $($dg.VirtualizationBasedSecurityStatus) | available $(@($dg.AvailableSecurityProperties) -join ',') | running $(@($dg.SecurityServicesRunning) -join ',')   (status 2 = running; available 3 = DMA protection; running 2 = memory integrity)" }
+$sb = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' -ErrorAction SilentlyContinue).UEFISecureBootEnabled
+Add "secure boot: $(if ($sb -eq 1) { 'on' } elseif ($sb -eq 0) { 'off' } else { 'not supported (legacy BIOS boot?)' })"
+$tpm = Get-CimInstance -Namespace root\cimv2\security\microsofttpm -ClassName Win32_Tpm -ErrorAction SilentlyContinue
+# maker INTC / AMD = firmware TPM (Intel PTT / AMD fTPM) - what Riot asks for on restricted accounts; NTC / IFX / STM = a TPM chip
+$tpmMaker = try { (Get-Tpm -ErrorAction Stop).ManufacturerIdTxt } catch { '' }
+Add "tpm: $(if ($tpm) { "$(("$($tpm.SpecVersion)" -split ',')[0].Trim()) enabled $($tpm.IsEnabled_InitialValue) activated $($tpm.IsActivated_InitialValue) maker $("$tpmMaker".Trim())" } else { 'none' })"
+$cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue
+Add "windows: $($os.Caption) | build $($os.BuildNumber).$($cv.UBR) | $($cv.DisplayVersion)"
+Sec 'FiveM servers joined since this boot (18 Nov: are the master''s server files used here or downloaded again?)'
 $cache = @(foreach ($d in (Get-SharedDrives).ToCharArray()) { Get-ChildItem "${d}:\*\FiveM\FiveM.app\data\server-cache-priv" -Directory -ErrorAction SilentlyContinue | ForEach-Object FullName }) | Select-Object -First 1
 if ($cache) { $cf = @(Get-ChildItem -LiteralPath $cache -File -Filter 'cache_*' -ErrorAction SilentlyContinue); Add "server-cache-priv $cache : $($cf.Count) files, $([math]::Round((($cf | Measure-Object Length -Sum).Sum)/1MB)) MB, newer than boot: $(@($cf | Where-Object { $_.LastWriteTime -gt $os.LastBootUpTime }).Count)" }
 foreach ($lg in Get-FiveMLogs $os.LastBootUpTime) {
@@ -228,6 +262,21 @@ Sec 'EA Javelin Anticheat / Apex (18 Nov: Apex closes at "Starting EA Javelin An
 $es = Get-CimInstance Win32_Service -Filter "Name='EAAntiCheatService'" -ErrorAction SilentlyContinue
 if ($es) { $ex = [regex]::Match("$($es.PathName)", '^"?([^"]+?\.exe)').Groups[1].Value; Add "EAAntiCheatService: $($es.State) $($es.StartMode) $ex $((Get-Item -LiteralPath $ex -ErrorAction SilentlyContinue).VersionInfo.FileVersion)" } else { Add 'EAAntiCheatService: not installed' }
 try { Add "Secure Boot: $(Confirm-SecureBootUEFI -ErrorAction Stop)" } catch { Add "Secure Boot: unknown ($($_.Exception.Message))" }
+# 20 Nov 2026 (EAAntiCheatService ends itself 5-9 s after its filter loads, no crash dump): WHY it ended - its last exit codes,
+# Windows Error Reporting entries of it / r5apex, Apex's own crash files - and what differs from the master (it runs Apex):
+# VBS (master 2 = running, clients 0), Defender, the file-system filters
+if ($es) { Add ("EAAntiCheatService last exit: Win32ExitCode={0} (0x{0:X}) ServiceSpecificExitCode={1} (0x{1:X})" -f [uint32]$es.ExitCode, [uint32]$es.ServiceSpecificExitCode) }
+try { $dg = Get-CimInstance -Namespace 'root\Microsoft\Windows\DeviceGuard' -ClassName Win32_DeviceGuard -ErrorAction Stop; Add "VBS: status $($dg.VirtualizationBasedSecurityStatus) (0 off, 2 running) | services running: $(@($dg.SecurityServicesRunning) -join ',') | configured: $(@($dg.SecurityServicesConfigured) -join ',')" } catch { Add "VBS: unknown ($($_.Exception.Message))" }
+$wdS = Get-Service -Name 'WinDefend' -ErrorAction SilentlyContinue; Add "Defender: $(if ($wdS) { "$($wdS.Status) $($wdS.StartType)" } else { 'not installed' })"
+try { Add ("file-system filters: " + ((@(& fltmc.exe filters 2>&1) | Select-Object -Skip 3 | ForEach-Object { ("$_".Trim() -split '\s+')[0] } | Where-Object { $_ }) -join ', ')) } catch { }
+foreach ($w in @(Get-ChildItem 'C:\ProgramData\Microsoft\Windows\WER\ReportArchive', 'C:\ProgramData\Microsoft\Windows\WER\ReportQueue' -Recurse -Filter 'Report.wer' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $os.LastBootUpTime -and (Get-Content -LiteralPath $_.FullName -Raw -ErrorAction SilentlyContinue) -match '(?i)eaanticheat|r5apex' } | Sort-Object LastWriteTime | Select-Object -Last 4)) {
+  Add "WER $($w.Directory.Name) $($w.LastWriteTime.ToString('HH:mm:ss'))"
+  Get-Content -LiteralPath $w.FullName -ErrorAction SilentlyContinue | Where-Object { $_ -match '^(EventType|FriendlyEventName|AppName|AppPath|Sig\[\d+\]\.(Name|Value)|DynamicSig\[\d+\]\.(Name|Value)|NsAppName)=' } | Select-Object -First 30 | ForEach-Object { Add "  $_" }
+}
+foreach ($cr in @(Get-ChildItem 'C:\Users\*\Saved Games\Respawn\Apex', 'C:\Users\*\AppData\Local\Temp\Respawn', 'C:\Users\*\AppData\Local\Temp\Apex' -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $os.LastBootUpTime } | Sort-Object LastWriteTime | Select-Object -Last 12)) {
+  Add "apex file $($cr.FullName) $($cr.Length) $($cr.LastWriteTime.ToString('HH:mm:ss'))"
+  if ($cr.Extension -in '.txt', '.log' -and $cr.Length -lt 20000 -and $cr.FullName -match '(?i)crash|error') { Get-Content -LiteralPath $cr.FullName -Tail 15 -ErrorAction SilentlyContinue | ForEach-Object { Add "    $_" } }
+}
 # 19 Nov 2026: the watch result (-WaitApexMinutes), EA AC's own state keys, Steam's install-script marks, crash dumps, the folder
 foreach ($l in $ApexWatch) { Add $l }
 foreach ($kp in 'HKLM:\SOFTWARE\EA\AC', 'HKLM:\SOFTWARE\WOW6432Node\Valve\Steam\Apps\1172470', 'HKLM:\SOFTWARE\Valve\Steam\Apps\1172470') {

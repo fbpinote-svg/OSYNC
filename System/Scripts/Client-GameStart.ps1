@@ -20,8 +20,19 @@ function Get-Ver([string]$p) { $v = "$((Get-Item -LiteralPath $p -ErrorAction Si
 
 $cat = try { (Get-Content -LiteralPath (Join-Path $SettingsDir 'game-start.json') -Raw -Encoding UTF8 | ConvertFrom-Json).games.$Id } catch { $null }
 # (PS 5.1: ConvertFrom-Json hands the whole array on as ONE object - put it in a variable first, then filter)
-$all = try { Get-Content -LiteralPath (Join-Path $Menu 'data\games.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch { @() }
+$gjErr = ''
+$all = try { Get-Content -LiteralPath (Join-Path $Menu 'data\games.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $gjErr = $_.Exception.Message; @() }
 $card = @($all) | Where-Object { $_.id -eq $Id } | Select-Object -First 1
+# 9 Dec 2026 (25 Nov: 23 FiveM starts failed on 4 PCs with "Path null"): when the master's watcher rewrites games.json while a
+# client is on, the client can read a broken copy through the diskless game disk until it reboots. Client-Install step 0d keeps
+# this boot's copy on the PC (C:\ProgramData\OSYNC\games.boot.json) - the list the menu is showing - and it is used instead.
+if (-not $card) {
+  $bootCopy = Join-Path $env:ProgramData 'OSYNC\games.boot.json'
+  $b = try { Get-Content -LiteralPath $bootCopy -Raw -Encoding UTF8 | ConvertFrom-Json } catch { @() }
+  $card = @($b) | Where-Object { $_.id -eq $Id } | Select-Object -First 1
+  if ($card) { Note ("games.json {0} - this boot's copy used ({1})" -f $(if ($gjErr) { "unreadable: $gjErr" } else { 'has no card ' + $Id }), $bootCopy) }
+  elseif ($gjErr) { Note "games.json unreadable: $gjErr (no boot copy either)" }
+}
 $name = if ($cat -and $cat.name) { $cat.name } elseif ($card) { $card.title } else { $Id }
 $direct = if ($card -and $card.direct) { "$($card.direct)" } elseif ($card -and $card.cmd -notmatch 'GameStart\.vbs') { "$($card.cmd)" } else { '' }
 if (-not $direct -and $cat -and $cat.steamApp) { $sd = Get-SteamDir; if ($sd) { $direct = '"' + (Join-Path $sd 'steam.exe') + '" -applaunch ' + $cat.steamApp } }
@@ -103,10 +114,19 @@ foreach ($c in @($cat.checks)) {
 }
 if (-not $direct) { $problems.Add('ไม่รู้คำสั่งเปิดเกมนี้ (ไม่มีใน Menu\data\games.json)') }
 
+# ---- 21 Nov 2026: game settings for whoever plays now ("voice": "fivem" = FiveM's voice chat: microphone on, push to talk,
+# the headset at the PC or the virtual microphone of a customer streaming in - Client-FiveMVoice.ps1) ----------------------
+if ($cat -and "$($cat.voice)" -eq 'fivem') {
+  try { foreach ($l in @(& (Join-Path $PSScriptRoot 'Client-FiveMVoice.ps1') -Launch -Print:$Check)) { Note "voice: $l" } } catch { Note "voice: $($_.Exception.Message)" }
+}
+
 # ---- tell the master (short line, never waits long) -----------------------------------------------------------------------
 function Send-Master([string]$result) {
   $ip = Get-Setting 'MasterIP' ''; $port = Get-Setting 'ClientReportPort' '4670'
   if (-not $ip -or $Check) { return }
+  # 21 Nov 2026: cards with nothing to check (e.g. FiveM: voice settings only) start many times a day - their reports would
+  # push the PC's boot report out of the master's newest 40; the line stays in OSYNC-GameStart.log
+  if (-not ($cat -and ($cat.kill -or $cat.checks)) -and -not $problems.Count -and $result -notlike 'FAIL*') { return }
   $text = "OSLink report  $env:COMPUTERNAME  phase=gamestart  now=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  user=$([Security.Principal.WindowsIdentity]::GetCurrent().Name)`r`n" + ($lines -join "`r`n") + "`r`nRESULT: $result"
   try { Invoke-WebRequest -Uri "http://${ip}:${port}/oslink-report" -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($text)) -ContentType 'text/plain; charset=utf-8' -UseBasicParsing -TimeoutSec 4 | Out-Null } catch { }
 }
@@ -124,7 +144,11 @@ if ($problems.Count) {
 try {
   $parts = [regex]::Matches($direct, '"([^"]*)"|(\S+)') | ForEach-Object { if ($_.Groups[1].Success) { $_.Groups[1].Value } else { $_.Groups[2].Value } }
   $exe = @($parts)[0]; $rest = @($parts | Select-Object -Skip 1)
-  if ($exe -match '^[a-z0-9+.-]+://') { Start-Process $exe } else { Start-Process -FilePath $exe -ArgumentList $rest -WorkingDirectory (Split-Path -Parent $exe) }
+  # 21 Nov 2026: a card with no arguments (FiveM: just the exe) gave an empty -ArgumentList and Start-Process refused it
+  # ("Cannot validate argument on parameter 'ArgumentList'") - pass the arguments only when there are some
+  $sp = @{ FilePath = $exe }
+  if ($exe -notmatch '^[a-z0-9+.-]+://') { $sp.WorkingDirectory = Split-Path -Parent $exe; if ($rest.Count) { $sp.ArgumentList = $rest } }
+  Start-Process @sp
   Note "started: $direct"
   Send-Master $(if ($problems.Count) { 'STARTED (not ready: ' + ($problems -join ' | ') + ')' } else { 'STARTED (ready)' })
 } catch {
