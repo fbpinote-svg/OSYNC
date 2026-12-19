@@ -6,10 +6,10 @@ OSYNC ทำให้เกม ตัวเปิดเกม (launcher) แล�
 - **เครื่องลูก:** บูตแล้วพร้อมเล่น มีเมนูเกม, launcher ที่จำเกมได้, ไดรเวอร์ไมค์ และล็อกอินของลูกค้าคนก่อนถูกล้างแล้ว
 - **อยู่ที่เดียว:** ทุกอย่างอยู่ในโฟลเดอร์ `H:\OSYNC` บนไดรฟ์เกม และใช้ไฟล์ `OSYNC.bat` ไฟล์เดียว
 
-> **ย้ายแล้ว (13 ธ.ค. 2026):** OSYNC รุ่นล่าสุดแจกพร้อม CCU Manager ที่ [ccu-manager-releases](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest) (ไฟล์ `OSYNC.zip`) ลิงก์ติดตั้งคลิกเดียวด้านล่างโหลดจากที่นั่นให้เอง · ไฟล์ใน repo นี้และปุ่ม Download ZIP เป็นรุ่นเก่า 11 ธ.ค. 2026
+> **ย้ายแล้ว (13 ธ.ค. 2026):** OSYNC รุ่นล่าสุดแจกพร้อม CCU Manager ที่ [ccu-manager-releases](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest) (ตั้งแต่ 1.3.38 อยู่ในโฟลเดอร์ `OSYNC\` ของ `CCU-Manager-<เวอร์ชัน>.zip`) ลิงก์ติดตั้งด้านล่างโหลดจากที่นั่นให้เอง · ไฟล์ใน repo นี้และปุ่ม Download ZIP เป็นรุ่นเก่า 11 ธ.ค. 2026
 
 > **ร้านอื่นที่จะนำไปใช้:** อ่าน [00 · Easy Install](System/Docs/00-EASY-INSTALL.md) บทเดียว ตัวติดตั้งตรวจเครื่องแม่ของคุณ แนะนำที่วางไฟล์ให้เหมาะกับเครื่อง แล้วติดตั้งให้
-> **ติดตั้งคลิกเดียว:** โหลด [**OSYNC-Install.bat**](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest/download/OSYNC-Install.bat) บนเครื่องแม่แล้วดับเบิลคลิก ไฟล์นี้โหลด OSYNC รุ่นล่าสุดจาก GitHub แล้วเปิดตัวติดตั้งให้เอง
+> **ติดตั้งคลิกเดียว:** โหลด `CCU-Manager-<เวอร์ชัน>.zip` จาก [release ล่าสุด](https://github.com/fbpinote-svg/ccu-manager-releases/releases/latest) แตก zip แล้วดับเบิลคลิก `OSYNC\OSYNC-Install.bat` บนเครื่องแม่ หรือโหลด [**OSYNC-Install.bat**](https://raw.githubusercontent.com/fbpinote-svg/OSYNC/main/OSYNC-Install.bat) ของ repo นี้ (คลิกขวา > Save link as) แล้วดับเบิลคลิก ตัวติดตั้งโหลด OSYNC รุ่นล่าสุดให้เอง
 > หรือวางบรรทัดนี้ใน PowerShell: `irm https://raw.githubusercontent.com/fbpinote-svg/OSYNC/main/install.ps1 | iex`
 > (อีกทาง: โหลด zip จากปุ่ม **Code → Download ZIP** แตกแล้วดับเบิลคลิก `EASY-INSTALL.bat` หรือใช้ `OSYNC-Setup.exe` ที่ร้านที่ใช้อยู่ทำให้)
 > ใช้ AI (เช่น Claude Code) ช่วยติดตั้ง: ข้อความแรกที่พิมพ์ให้ AI อยู่ใน [00 ข้อ 11](System/Docs/00-EASY-INSTALL.md#เริ่มยังไง-ข้อความแรกที่พิมพ์ให้-ai)
